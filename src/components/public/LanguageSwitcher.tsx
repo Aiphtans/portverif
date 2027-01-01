@@ -74,6 +74,29 @@ export function LanguageSwitcher() {
       return;
     }
 
+    if (pathname === '/dashboard/reports/[inspectionId]') {
+      const inspectionId = readParamString(params, 'inspectionId');
+      if (inspectionId) {
+        router.replace(
+          query
+            ? {
+                pathname: '/dashboard/reports/[inspectionId]',
+                params: { inspectionId },
+                query,
+              }
+            : {
+                pathname: '/dashboard/reports/[inspectionId]',
+                params: { inspectionId },
+              },
+          { locale: nextLocale },
+        );
+        return;
+      }
+
+      router.replace('/dashboard', { locale: nextLocale });
+      return;
+    }
+
     if (pathname === '/terrain/inspections/[inspectionId]') {
       const inspectionId = readParamString(params, 'inspectionId');
       if (inspectionId) {

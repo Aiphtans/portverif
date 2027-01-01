@@ -2,7 +2,7 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ProtectedShellLayout } from '@/components/auth/ProtectedShellLayout';
+import { ClientShellLayout } from '@/components/client/ClientShellLayout';
 import { routing } from '@/i18n/routing';
 
 interface ClientLayoutProps {
@@ -17,5 +17,5 @@ export default async function ClientLayout({ children, params }: ClientLayoutPro
   }
 
   setRequestLocale(locale);
-  return <ProtectedShellLayout locale={locale}>{children}</ProtectedShellLayout>;
+  return <ClientShellLayout locale={locale}>{children}</ClientShellLayout>;
 }

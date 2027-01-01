@@ -39,6 +39,14 @@ export const routing = defineRouting({
       fr: '/espace-client',
       en: '/dashboard',
     },
+    '/dashboard/reports/[inspectionId]': {
+      fr: '/espace-client/rapports/[inspectionId]',
+      en: '/dashboard/reports/[inspectionId]',
+    },
+    '/dashboard/profile': {
+      fr: '/espace-client/profil',
+      en: '/dashboard/profile',
+    },
     '/terrain': {
       fr: '/terrain',
       en: '/terrain',

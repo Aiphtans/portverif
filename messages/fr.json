@@ -494,16 +494,261 @@
   "dashboard": {
     "metadata": {
       "title": "Espace Client",
-      "description": "Espace propriétaire sécurisé PortVerif."
+      "description": "Espace propriétaire sécurisé PortVerif : suivi de vos navires, rapports visuels publiés et préférences."
+    },
+    "reportMetadata": {
+      "title": "Rapport d’inspection — Espace Client",
+      "description": "Compte rendu visuel horodaté, galerie photo sécurisée et correctifs post-publication."
+    },
+    "profileMetadata": {
+      "title": "Profil & Préférences — Espace Client",
+      "description": "Gérez vos coordonnées de contact, canal préféré et langue de l’espace propriétaire PortVerif."
+    },
+    "nav": {
+      "ariaLabel": "Navigation espace propriétaire",
+      "portalSubtitle": "Espace Propriétaire",
+      "overview": "Tableau de bord",
+      "profile": "Profil & Préférences",
+      "backSite": "Site public",
+      "openTerrain": "Espace terrain"
+    },
+    "footer": {
+      "visualDisclaimer": "Les visites PortVerif sont des comptes rendus visuels horodatés et ne constituent ni une expertise maritime, ni un contrôle technique ou réglementaire."
     },
     "eyebrow": "Espace Propriétaire",
-    "title": "Tableau de bord propriétaire",
+    "title": "Suivi de vos navires & rapports",
     "welcome": "Connecté en tant que {email}.",
     "roleBadge": "Rôle : {role}",
-    "shellNoticeTitle": "Socle d’authentification actif (Jalon 3A)",
-    "shellNoticeBody": "Votre session serveur sécurisée et la vérification d’email sont validées. Le suivi de vos bateaux et l’historique complet des rapports publiés seront activés au Jalon 3B.",
     "backHome": "Retour au site public",
-    "goToTerrain": "Ouvrir l’espace terrain"
+    "goToTerrain": "Ouvrir l’espace terrain",
+    "sessionExpired": {
+      "title": "Session locale expirée",
+      "body": "Votre session Firebase client n’est plus active. Reconnectez-vous pour consulter vos navires et rapports publiés.",
+      "reconnectButton": "Se reconnecter"
+    },
+    "types": {
+      "routine": "Ronde de routine",
+      "bms_pre": "Pré-alerte BMS",
+      "bms_post": "Contrôle post-BMS",
+      "adhoc": "Intervention ponctuelle"
+    },
+    "overallStatus": {
+      "ok": "Conforme",
+      "watch": "À surveiller",
+      "urgent": "Urgent",
+      "none": "Aucun rapport publié"
+    },
+    "checklistStates": {
+      "ok": "OK",
+      "watch": "À surveiller",
+      "urgent": "Urgent",
+      "na": "N/A"
+    },
+    "checklist": {
+      "mooringLines": {
+        "label": "Amarres & pendilles",
+        "description": "Tension des bouts, protections anti-ragage, nœuds et pointes avant/arrière."
+      },
+      "fenders": {
+        "label": "Pare-battages",
+        "description": "Positionnement, pression et protection du franc-bord le long du quai."
+      },
+      "bilge": {
+        "label": "Fonds de cale",
+        "description": "Contrôle visuel de propreté (eau, traces d’hydrocarbures) et pompe de cale accessible."
+      },
+      "seacocks": {
+        "label": "Vannes & passe-coques",
+        "description": "Observation des vannes accessibles et absence de suintement visible."
+      },
+      "shorePower": {
+        "label": "Prise de quai 230V",
+        "description": "Raccordement du câble de quai, voyant de borne et état visuel des prises."
+      },
+      "batteries": {
+        "label": "Parc batteries",
+        "description": "Témoin de charge et tension relevée au tableau si accessible."
+      },
+      "ventilation": {
+        "label": "Aération & humidité",
+        "description": "Ventilation passive, traces de condensation et odeurs intérieures."
+      },
+      "deckSecurity": {
+        "label": "Pont & sécurité / effraction",
+        "description": "Fermeture des capots, tauds, dalots dégagés et intégrité extérieure."
+      }
+    },
+    "photoCategories": {
+      "mooringLines": "Amarres & pendilles",
+      "fenders": "Pare-battages",
+      "bilge": "Fonds de cale",
+      "seacocks": "Vannes & passe-coques",
+      "shorePower": "Prise de quai 230V",
+      "batteries": "Parc batteries",
+      "ventilation": "Aération & humidité",
+      "deckSecurity": "Pont & sécurité / effraction",
+      "general": "Vue générale"
+    },
+    "boatTypes": {
+      "sailboat": "Voilier",
+      "motorboat": "Bateau moteur",
+      "catamaran": "Catamaran",
+      "rib": "Semi-rigide",
+      "other": "Autre navire"
+    },
+    "planTiers": {
+      "mensuel": "Formule Mensuelle",
+      "bimensuel": "Formule Bimensuelle Sérénité",
+      "hebdomadaire": "Formule Hebdomadaire",
+      "ponctuel_bms": "Ponctuelle / Alerte BMS"
+    },
+    "channels": {
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS"
+    },
+    "locales": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "overview": {
+      "boatsTitle": "Vos navires suivis",
+      "boatsSubtitle": "Dernier état global connu issu de vos rapports publiés (hors informations confidentielles d’amarrage).",
+      "boatsEmptyTitle": "Aucun navire actif rattaché",
+      "boatsEmptyBody": "Aucun navire actif n’est encore associé à votre compte propriétaire. Contactez l’équipe PortVerif si besoin.",
+      "portLabel": "Port d’attache",
+      "lengthLabel": "Longueur",
+      "planLabel": "Formule",
+      "boatFallbackLabel": "Navire",
+      "lengthValue": "{length} m",
+      "berthZone": "Secteur : {zone}",
+      "planUnknown": "Suivi personnalisé",
+      "latestStatusLabel": "Dernier état connu",
+      "lastVisitDate": "Dernier passage : {date}",
+      "filterBoatReports": "Voir les rapports",
+      "activeFilterBadge": "Filtre actif",
+      "reportsTitle": "Historique des rapports publiés",
+      "reportsSubtitle": "Seuls les comptes rendus publiés et validés apparaissent dans cet espace.",
+      "boatFilterLabel": "Filtrer par navire",
+      "allBoatsOption": "Tous mes navires",
+      "clearFilter": "Tout afficher",
+      "reportsEmptyTitle": "Aucun rapport publié pour le moment",
+      "reportsEmptyBody": "Dès qu’un opérateur PortVerif publie une ronde sur votre navire, le compte rendu illustré apparaît ici.",
+      "reportsFilteredEmptyBody": "Aucun rapport publié n’est encore disponible pour ce navire.",
+      "publishedAtLabel": "Publié le {date}",
+      "photoCount": "{count, plural, =0 {Aucune photo} one {# photo} other {# photos}}",
+      "viewReportButton": "Consulter le rapport",
+      "loadMoreButton": "Charger plus de rapports",
+      "loadingMoreButton": "Chargement...",
+      "loading": "Chargement de vos navires et rapports publiés...",
+      "loadError": "Impossible de charger votre espace client pour le moment.",
+      "retryButton": "Réessayer",
+      "unconfigured": "L’accès Firebase client n’est pas configuré dans cet environnement.",
+      "quickProfileCta": "Modifier mes coordonnées"
+    },
+    "report": {
+      "backToDashboard": "Retour au tableau de bord",
+      "printButton": "Imprimer / Exporter en PDF",
+      "printGeneratedAt": "Édition imprimable du {date}",
+      "printReference": "Référence : {inspectionId}",
+      "eyebrow": "Compte rendu visuel publié",
+      "titleFallback": "Rapport de visite",
+      "boatUnknown": "Navire rattaché",
+      "publishedAtLabel": "Date et heure de publication",
+      "publishedAtFormatted": "Date et heure de publication : {date}",
+      "typeLabel": "Type d’intervention",
+      "portLabel": "Port",
+      "vesselSpecsLabel": "Navire & formule",
+      "overallStatusLabel": "État global constaté",
+      "weatherTitle": "Conditions météo sur zone",
+      "weatherEmpty": "Aucune précision météo enregistrée lors de cette visite.",
+      "summaryTitle": "Synthèse de visite",
+      "summaryEmpty": "Aucune synthèse complémentaire renseignée.",
+      "operatorNoteOriginalLanguageNotice": "Les remarques libres ci-dessous ont été rédigées par l’opérateur lors de la ronde.",
+      "checklistTitle": "Grille de contrôle visuel (8 points)",
+      "checklistSubtitle": "Chaque point reflète l’observation visuelle effectuée au ponton et dans les zones accessibles.",
+      "noItemNote": "Aucune remarque particulière.",
+      "photosTitle": "Galerie photographique de visite",
+      "photosCount": "{count, plural, =0 {Aucune photo} one {# photo} other {# photos}}",
+      "photosEmpty": "Aucune photographie n’a été jointe à ce rapport.",
+      "openPhotoAria": "Agrandir la photo : {caption}",
+      "photoUnavailable": "Image temporairement indisponible.",
+      "photoCategoryLabel": "Point contrôlé",
+      "photoTakenAt": "Prise le {date}",
+      "lightbox": {
+        "dialogAria": "Visionneuse photo du rapport",
+        "closeButton": "Fermer",
+        "previousButton": "Photo précédente",
+        "nextButton": "Photo suivante",
+        "counter": "{current} / {total}",
+        "keyboardHint": "Navigation clavier : flèches gauche/droite pour parcourir, Échap pour fermer."
+      },
+      "amendmentsTitle": "Correctifs & Compléments",
+      "amendmentsSubtitle": "Ajouts horodatés enregistrés après publication sans altérer le constat initial.",
+      "amendmentReasonLabel": "Objet",
+      "amendmentReasonPrefix": "Objet :",
+      "amendmentDateLabel": "Ajouté le {date}",
+      "visualDisclaimerTitle": "Portée du compte rendu",
+      "visualDisclaimerBody": "Ce document est un constat visuel horodaté effectué par PortVerif sur les zones accessibles du navire. Il ne constitue ni une expertise maritime, ni un diagnostic technique approfondi, ni un contrôle réglementaire.",
+      "loading": "Chargement du rapport d’inspection...",
+      "notFoundTitle": "Rapport introuvable ou indisponible",
+      "notFoundBody": "Ce rapport n’existe pas, n’a pas encore été publié, ou n’est pas rattaché à votre compte propriétaire.",
+      "loadError": "Impossible de charger ce rapport pour le moment.",
+      "retryButton": "Réessayer"
+    },
+    "profile": {
+      "backToDashboard": "Retour au tableau de bord",
+      "eyebrow": "Paramètres du compte",
+      "title": "Profil & Préférences de contact",
+      "subtitle": "Mettez à jour vos coordonnées et votre langue de préférence pour la consultation de vos rapports.",
+      "requiredLegend": "Champs obligatoires",
+      "loading": "Chargement de votre profil...",
+      "loadError": "Impossible de charger votre profil pour le moment.",
+      "retryButton": "Réessayer",
+      "fields": {
+        "email": {
+          "label": "Adresse email du compte",
+          "immutableHint": "Adresse liée à votre connexion sécurisée (non modifiable depuis cet écran)."
+        },
+        "displayName": {
+          "label": "Nom affiché / Raison sociale",
+          "placeholder": "Jean Dupont"
+        },
+        "phone": {
+          "label": "Téléphone de contact",
+          "placeholder": "+33 6 12 34 56 78",
+          "hint": "Utilisé uniquement pour vous joindre en cas d’alerte ou de suivi de visite."
+        },
+        "preferredChannel": {
+          "label": "Canal de contact privilégié",
+          "hint": "Choisissez comment l’équipe PortVerif vous informe en priorité."
+        },
+        "locale": {
+          "label": "Langue préférée de l’interface",
+          "hint": "Un changement de langue met à jour l’espace client immédiatement après enregistrement."
+        }
+      },
+      "validation": {
+        "displayNameRequired": "Le nom affiché est requis.",
+        "displayNameMax": "Le nom affiché ne peut pas dépasser 120 caractères.",
+        "phoneRequired": "Le numéro de téléphone est requis.",
+        "phoneMax": "Le numéro de téléphone ne peut pas dépasser 30 caractères.",
+        "phoneInvalidFormat": "Format de téléphone invalide (ex. +33 6 12 34 56 78).",
+        "phoneInvalidDigits": "Le numéro doit comporter entre 8 et 15 chiffres.",
+        "channelInvalid": "Veuillez sélectionner un canal de contact valide.",
+        "localeInvalid": "Veuillez sélectionner une langue prise en charge."
+      },
+      "actions": {
+        "saveButton": "Enregistrer mes préférences",
+        "savingButton": "Enregistrement..."
+      },
+      "feedback": {
+        "savedSuccess": "Vos coordonnées et préférences ont bien été enregistrées.",
+        "localeUpdated": "Préférences enregistrées. Bascule vers votre nouvelle langue...",
+        "saveError": "Impossible d’enregistrer vos modifications pour le moment.",
+        "fixErrors": "Veuillez corriger les champs signalés avant d’enregistrer."
+      }
+    }
   },
   "terrain": {
     "metadata": {

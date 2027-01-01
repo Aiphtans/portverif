@@ -2,6 +2,7 @@ import 'server-only';
 import { applicationDefault, getApp, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getStorage, type Storage } from 'firebase-admin/storage';
 
 function assertServerOnly(): void {
   if (typeof window !== 'undefined') {
@@ -15,10 +16,13 @@ assertServerOnly();
 
 let adminAuthInstance: Auth | null = null;
 let adminDbInstance: Firestore | null = null;
+let adminStorageInstance: Storage | null = null;
 
 function isEmulatorMode(): boolean {
   return Boolean(
-    process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST,
+    process.env.FIRESTORE_EMULATOR_HOST ||
+      process.env.FIREBASE_AUTH_EMULATOR_HOST ||
+      process.env.FIREBASE_STORAGE_EMULATOR_HOST,
   );
 }
 
@@ -31,6 +35,18 @@ function resolveProjectId(): string | undefined {
   );
 }
 
+function resolveStorageBucket(projectId: string | undefined): string | undefined {
+  const explicitBucket =
+    process.env.FIREBASE_STORAGE_BUCKET ||
+    process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  if (explicitBucket) {
+    return explicitBucket;
+  }
+
+  const fallbackProject = projectId ?? (isEmulatorMode() ? 'demo-portverif' : undefined);
+  return fallbackProject ? `${fallbackProject}.appspot.com` : undefined;
+}
+
 export function getAdminApp(): App {
   assertServerOnly();
 
@@ -39,16 +55,19 @@ export function getAdminApp(): App {
   }
 
   const projectId = resolveProjectId();
+  const storageBucket = resolveStorageBucket(projectId);
 
   if (isEmulatorMode()) {
     return initializeApp({
       projectId: projectId ?? 'demo-portverif',
+      ...(storageBucket ? { storageBucket } : {}),
     });
   }
 
   return initializeApp({
     credential: applicationDefault(),
     ...(projectId ? { projectId } : {}),
+    ...(storageBucket ? { storageBucket } : {}),
   });
 }
 
@@ -70,4 +89,14 @@ export function getAdminDb(): Firestore {
   }
 
   return adminDbInstance;
+}
+
+export function getAdminStorage(): Storage {
+  assertServerOnly();
+
+  if (!adminStorageInstance) {
+    adminStorageInstance = getStorage(getAdminApp());
+  }
+
+  return adminStorageInstance;
 }

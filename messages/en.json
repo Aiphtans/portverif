@@ -494,16 +494,261 @@
   "dashboard": {
     "metadata": {
       "title": "Owner Dashboard",
-      "description": "PortVerif secure boat owner portal."
+      "description": "PortVerif secure boat owner portal: track your vessels, published visual inspection reports and contact preferences."
+    },
+    "reportMetadata": {
+      "title": "Inspection Report — Owner Portal",
+      "description": "Timestamped visual inspection report, secure photo gallery and post-publication amendments."
+    },
+    "profileMetadata": {
+      "title": "Profile & Preferences — Owner Portal",
+      "description": "Manage your contact details, preferred notification channel and portal language."
+    },
+    "nav": {
+      "ariaLabel": "Owner portal navigation",
+      "portalSubtitle": "Owner Portal",
+      "overview": "Dashboard",
+      "profile": "Profile & Preferences",
+      "backSite": "Public site",
+      "openTerrain": "Field workspace"
+    },
+    "footer": {
+      "visualDisclaimer": "PortVerif visits are timestamped visual observations and do not constitute a marine survey, technical diagnostics, or a statutory inspection."
     },
     "eyebrow": "Owner Portal",
-    "title": "Boat owner dashboard",
+    "title": "Your vessels & visual reports",
     "welcome": "Signed in as {email}.",
     "roleBadge": "Role: {role}",
-    "shellNoticeTitle": "Authentication foundation active (Milestone 3A)",
-    "shellNoticeBody": "Your secure server session and email verification are active. Vessel overview and full published report history will be enabled in Milestone 3B.",
     "backHome": "Back to public website",
-    "goToTerrain": "Open field workspace"
+    "goToTerrain": "Open field workspace",
+    "sessionExpired": {
+      "title": "Local session expired",
+      "body": "Your Firebase client session is no longer active. Please sign in again to view your vessels and published reports.",
+      "reconnectButton": "Sign in again"
+    },
+    "types": {
+      "routine": "Routine check",
+      "bms_pre": "Pre-storm / Gale check",
+      "bms_post": "Post-storm inspection",
+      "adhoc": "Ad-hoc visit"
+    },
+    "overallStatus": {
+      "ok": "OK",
+      "watch": "Watch",
+      "urgent": "Urgent",
+      "none": "No published report"
+    },
+    "checklistStates": {
+      "ok": "OK",
+      "watch": "Watch",
+      "urgent": "Urgent",
+      "na": "N/A"
+    },
+    "checklist": {
+      "mooringLines": {
+        "label": "Mooring lines & lazy lines",
+        "description": "Line tension, chafe protection, knots and bow/stern springs."
+      },
+      "fenders": {
+        "label": "Fenders",
+        "description": "Positioning, inflation and topside protection along the berth."
+      },
+      "bilge": {
+        "label": "Bilge",
+        "description": "Visual check for standing water or fuel traces and accessible bilge pump."
+      },
+      "seacocks": {
+        "label": "Seacocks / thru-hulls",
+        "description": "Visual observation of accessible valves and check for any weeping."
+      },
+      "shorePower": {
+        "label": "230V shore power",
+        "description": "Shore lead connection, pedestal supply indicator and visible socket condition."
+      },
+      "batteries": {
+        "label": "Battery bank",
+        "description": "Charger status light and panel voltage reading when accessible."
+      },
+      "ventilation": {
+        "label": "Ventilation & humidity",
+        "description": "Passive airflow, visible cabin condensation and unusual damp odors."
+      },
+      "deckSecurity": {
+        "label": "Deck & security / intrusion",
+        "description": "Closed hatches, taut covers, clear scuppers and overall exterior integrity."
+      }
+    },
+    "photoCategories": {
+      "mooringLines": "Mooring lines & lazy lines",
+      "fenders": "Fenders",
+      "bilge": "Bilge",
+      "seacocks": "Seacocks / thru-hulls",
+      "shorePower": "230V shore power",
+      "batteries": "Battery bank",
+      "ventilation": "Ventilation & humidity",
+      "deckSecurity": "Deck & security / intrusion",
+      "general": "General overview"
+    },
+    "boatTypes": {
+      "sailboat": "Sailing yacht",
+      "motorboat": "Motor yacht",
+      "catamaran": "Catamaran",
+      "rib": "RIB",
+      "other": "Other vessel"
+    },
+    "planTiers": {
+      "mensuel": "Monthly Plan",
+      "bimensuel": "Bi-monthly Serenity Plan",
+      "hebdomadaire": "Weekly Plan",
+      "ponctuel_bms": "One-Off / Gale Check (BMS)"
+    },
+    "channels": {
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS"
+    },
+    "locales": {
+      "fr": "Français (French)",
+      "en": "English"
+    },
+    "overview": {
+      "boatsTitle": "Your monitored vessels",
+      "boatsSubtitle": "Latest overall status from your published visual reports (confidential berth access codes are never displayed here).",
+      "boatsEmptyTitle": "No active vessels linked",
+      "boatsEmptyBody": "No active vessel is linked to your owner account yet. Please contact the PortVerif team if needed.",
+      "portLabel": "Home marina",
+      "lengthLabel": "Length",
+      "planLabel": "Plan",
+      "boatFallbackLabel": "Vessel",
+      "lengthValue": "{length} m",
+      "berthZone": "Berth zone: {zone}",
+      "planUnknown": "Custom watch plan",
+      "latestStatusLabel": "Latest known status",
+      "lastVisitDate": "Last check: {date}",
+      "filterBoatReports": "Filter reports",
+      "activeFilterBadge": "Filtered",
+      "reportsTitle": "Published inspection reports",
+      "reportsSubtitle": "Only completed and published reports are visible in your owner portal.",
+      "boatFilterLabel": "Filter by vessel",
+      "allBoatsOption": "All my vessels",
+      "clearFilter": "Show all",
+      "reportsEmptyTitle": "No published reports yet",
+      "reportsEmptyBody": "As soon as a PortVerif operator publishes a visual round for your vessel, the illustrated report will appear here.",
+      "reportsFilteredEmptyBody": "No published inspection reports are available for this vessel yet.",
+      "publishedAtLabel": "Published on {date}",
+      "photoCount": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+      "viewReportButton": "View report",
+      "loadMoreButton": "Load more reports",
+      "loadingMoreButton": "Loading...",
+      "loading": "Loading your vessels and published reports...",
+      "loadError": "Unable to load your owner dashboard right now.",
+      "retryButton": "Retry",
+      "unconfigured": "Firebase client configuration is missing in this environment.",
+      "quickProfileCta": "Update contact details"
+    },
+    "report": {
+      "backToDashboard": "Back to dashboard",
+      "printButton": "Print / Export PDF",
+      "printGeneratedAt": "Printable report — generated on {date}",
+      "printReference": "Reference: {inspectionId}",
+      "eyebrow": "Published visual inspection report",
+      "titleFallback": "Inspection report",
+      "boatUnknown": "Linked vessel",
+      "publishedAtLabel": "Published date & time",
+      "publishedAtFormatted": "Published date & time: {date}",
+      "typeLabel": "Inspection type",
+      "portLabel": "Marina",
+      "vesselSpecsLabel": "Vessel & plan",
+      "overallStatusLabel": "Overall visual status",
+      "weatherTitle": "Observed marina weather",
+      "weatherEmpty": "No weather conditions were recorded during this round.",
+      "summaryTitle": "Visit summary",
+      "summaryEmpty": "No additional summary was recorded.",
+      "operatorNoteOriginalLanguageNotice": "Note: free-text operator observations below may appear in their original French wording as entered on the pontoon (shown verbatim without automated translation).",
+      "checklistTitle": "Visual checklist (8 checkpoints)",
+      "checklistSubtitle": "Each status reflects a visual check carried out from the pontoon and accessible onboard areas.",
+      "noItemNote": "No specific comment.",
+      "photosTitle": "Inspection photo gallery",
+      "photosCount": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+      "photosEmpty": "No photographs were attached to this report.",
+      "openPhotoAria": "Open full-size photo: {caption}",
+      "photoUnavailable": "Image temporarily unavailable.",
+      "photoCategoryLabel": "Checkpoint",
+      "photoTakenAt": "Taken on {date}",
+      "lightbox": {
+        "dialogAria": "Report photo viewer",
+        "closeButton": "Close",
+        "previousButton": "Previous photo",
+        "nextButton": "Next photo",
+        "counter": "{current} / {total}",
+        "keyboardHint": "Keyboard navigation: Left/Right arrows to browse, Escape to close."
+      },
+      "amendmentsTitle": "Amendments & Follow-ups",
+      "amendmentsSubtitle": "Timestamped notes appended after publication without altering the original visual record.",
+      "amendmentReasonLabel": "Subject",
+      "amendmentReasonPrefix": "Subject:",
+      "amendmentDateLabel": "Added on {date}",
+      "visualDisclaimerTitle": "Scope of this visual report",
+      "visualDisclaimerBody": "This document is a timestamped visual observation recorded by PortVerif across accessible areas of the vessel. It does not constitute a marine survey, comprehensive technical diagnostics, or a statutory inspection.",
+      "loading": "Loading inspection report...",
+      "notFoundTitle": "Report not found or unavailable",
+      "notFoundBody": "This report does not exist, has not been published yet, or is not linked to your owner account.",
+      "loadError": "Unable to load this report right now.",
+      "retryButton": "Retry"
+    },
+    "profile": {
+      "backToDashboard": "Back to dashboard",
+      "eyebrow": "Account settings",
+      "title": "Profile & Contact Preferences",
+      "subtitle": "Update your contact information and preferred language for browsing your reports.",
+      "requiredLegend": "Required fields",
+      "loading": "Loading your profile...",
+      "loadError": "Unable to load your profile right now.",
+      "retryButton": "Retry",
+      "fields": {
+        "email": {
+          "label": "Account email address",
+          "immutableHint": "Email linked to your secure login credentials (cannot be changed here)."
+        },
+        "displayName": {
+          "label": "Display name / Company name",
+          "placeholder": "John Smith"
+        },
+        "phone": {
+          "label": "Contact phone number",
+          "placeholder": "+33 6 12 34 56 78",
+          "hint": "Used strictly for marina concierge follow-ups and urgent alerts."
+        },
+        "preferredChannel": {
+          "label": "Preferred contact channel",
+          "hint": "Choose how the PortVerif team should reach you first."
+        },
+        "locale": {
+          "label": "Preferred portal language",
+          "hint": "Changing your language immediately switches the owner portal after saving."
+        }
+      },
+      "validation": {
+        "displayNameRequired": "Display name is required.",
+        "displayNameMax": "Display name cannot exceed 120 characters.",
+        "phoneRequired": "Phone number is required.",
+        "phoneMax": "Phone number cannot exceed 30 characters.",
+        "phoneInvalidFormat": "Invalid phone format (e.g. +33 6 12 34 56 78).",
+        "phoneInvalidDigits": "Phone number must contain between 8 and 15 digits.",
+        "channelInvalid": "Please select a valid contact channel.",
+        "localeInvalid": "Please select a supported language."
+      },
+      "actions": {
+        "saveButton": "Save preferences",
+        "savingButton": "Saving..."
+      },
+      "feedback": {
+        "savedSuccess": "Your contact details and preferences have been saved.",
+        "localeUpdated": "Preferences saved. Switching to your selected language...",
+        "saveError": "Unable to save your changes right now.",
+        "fixErrors": "Please fix the highlighted fields before saving."
+      }
+    }
   },
   "terrain": {
     "metadata": {
