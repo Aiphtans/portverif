@@ -31,6 +31,18 @@ export const routing = defineRouting({
       fr: '/legal/confidentialite',
       en: '/legal/privacy',
     },
+    '/connexion': {
+      fr: '/connexion',
+      en: '/login',
+    },
+    '/dashboard': {
+      fr: '/espace-client',
+      en: '/dashboard',
+    },
+    '/terrain': {
+      fr: '/terrain',
+      en: '/terrain',
+    },
   },
 });
 

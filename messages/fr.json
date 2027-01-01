@@ -38,7 +38,8 @@
       "quote": "Demander un devis",
       "legalNotice": "Mentions légales",
       "terms": "Conditions générales (CGV)",
-      "privacy": "Politique de confidentialité"
+      "privacy": "Politique de confidentialité",
+      "clientSpace": "Espace client"
     },
     "copyright": "© PortVerif — Conciergerie nautique Côte d’Azur. {placeholder}",
     "sectorLine": "Secteur : Antibes · Juan-les-Pins · Villeneuve-Loubet · Saint-Laurent-du-Var · Nice"
@@ -419,5 +420,109 @@
     "description": "La page demandée n’existe pas ou a été déplacée. Retrouvez nos fiches ports entre Antibes et Nice ou formulez une demande de devis.",
     "backHome": "Retour à l’accueil",
     "requestQuote": "Demander un devis"
+  },
+  "auth": {
+    "header": {
+      "backHome": "Retour au site vitrine",
+      "ariaLabel": "Navigation authentification"
+    },
+    "login": {
+      "metadata": {
+        "title": "Connexion espace membre",
+        "description": "Accédez à votre espace propriétaire PortVerif ou à l’outil opérateur terrain."
+      },
+      "eyebrow": "Accès sécurisé",
+      "title": "Connexion à votre espace PortVerif",
+      "subtitle": "Consultez les comptes rendus visuels de votre navire ou accédez à l’outil terrain selon votre profil.",
+      "requiredLegend": "Champs obligatoires",
+      "emailLabel": "Adresse email",
+      "emailPlaceholder": "proprietaire@exemple.fr",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Saisissez votre mot de passe",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "showPasswordShort": "Afficher",
+      "hidePasswordShort": "Masquer",
+      "forgotPasswordLink": "Mot de passe oublié ?",
+      "submit": "Se connecter",
+      "submitting": "Connexion en cours...",
+      "unconfigured": "L’authentification Firebase n’est pas encore configurée dans cet environnement.",
+      "noAccountNote": "Les accès propriétaires et opérateurs sont activés après validation de dossier. Besoin d’un accompagnement ?",
+      "requestQuoteLink": "Demander un devis",
+      "reset": {
+        "title": "Réinitialiser votre mot de passe",
+        "subtitle": "Saisissez l’adresse email associée à votre compte pour recevoir un lien de réinitialisation.",
+        "submit": "Envoyer le lien de réinitialisation",
+        "submitting": "Envoi en cours...",
+        "backToLogin": "Retour à la connexion",
+        "sentNotice": "Si un compte existe pour cette adresse email, un lien de réinitialisation vient d’être envoyé."
+      },
+      "errors": {
+        "invalidEmail": "Veuillez saisir une adresse email valide.",
+        "passwordRequired": "Le mot de passe est requis.",
+        "invalidCredentials": "Email ou mot de passe incorrect.",
+        "tooManyRequests": "Trop de tentatives récentes. Veuillez patienter avant de réessayer.",
+        "sessionFailed": "Impossible d’ouvrir votre session sécurisée. Veuillez réessayer.",
+        "genericError": "Une erreur est survenue lors de l’authentification."
+      }
+    },
+    "verifyEmail": {
+      "badge": "Vérification requise",
+      "title": "Confirmez votre adresse email",
+      "description": "Pour protéger vos données personnelles et les rapports de votre bateau, l’accès à votre espace nécessite une adresse email vérifiée.",
+      "signedInAs": "Compte connecté : {email}",
+      "instructions": "Ouvrez l’email de vérification reçu puis cliquez sur le bouton d’actualisation ci-dessous.",
+      "resendButton": "Renvoyer l’email de vérification",
+      "resendingButton": "Envoi en cours...",
+      "refreshButton": "J’ai vérifié mon email",
+      "refreshingButton": "Vérification...",
+      "resentSuccess": "Un nouvel email de vérification vient d’être envoyé. Pensez à vérifier vos courriers indésirables.",
+      "stillUnverified": "Votre adresse email n’apparaît pas encore comme vérifiée. Cliquez d’abord sur le lien reçu par email.",
+      "sessionExpired": "Votre session locale a expiré. Veuillez vous déconnecter puis vous reconnecter pour actualiser ou renvoyer l’email de vérification.",
+      "tooManyRequests": "Veuillez patienter quelques instants avant de renvoyer un email de vérification.",
+      "actionFailed": "Impossible de finaliser l’action pour le moment. Veuillez réessayer."
+    },
+    "roles": {
+      "admin": "Administrateur",
+      "operator": "Opérateur",
+      "owner": "Propriétaire"
+    },
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion...",
+    "signOutFailed": "Impossible de fermer la session serveur pour le moment. Veuillez réessayer."
+  },
+  "dashboard": {
+    "metadata": {
+      "title": "Espace Client",
+      "description": "Espace propriétaire sécurisé PortVerif."
+    },
+    "eyebrow": "Espace Propriétaire",
+    "title": "Tableau de bord propriétaire",
+    "welcome": "Connecté en tant que {email}.",
+    "roleBadge": "Rôle : {role}",
+    "shellNoticeTitle": "Socle d’authentification actif (Jalon 3A)",
+    "shellNoticeBody": "Votre session serveur sécurisée et la vérification d’email sont validées. Le suivi de vos bateaux et l’historique complet des rapports publiés seront activés au Jalon 3B.",
+    "backHome": "Retour au site public",
+    "goToTerrain": "Ouvrir l’espace terrain"
+  },
+  "terrain": {
+    "metadata": {
+      "title": "Espace Opérateur Terrain",
+      "description": "Outil interne opérateur PortVerif."
+    },
+    "eyebrow": "Outil Opérateur",
+    "title": "Espace Terrain PortVerif",
+    "welcome": "Opérateur connecté : {email}.",
+    "roleBadge": "Rôle actif : {role}",
+    "shellNoticeTitle": "Socle opérateur sécurisé (Jalon 3A)",
+    "shellNoticeBody": "Votre rôle serveur et la journalisation d’accès aux codes ponton sont actifs. Les fiches de ronde hors-ligne et le dépôt de photos terrain seront déployés au Jalon 3C.",
+    "backDashboard": "Aller à l’espace client",
+    "forbidden": {
+      "code": "Erreur 403",
+      "title": "Accès réservé aux opérateurs habilités",
+      "description": "Votre compte ne dispose pas des autorisations opérateur ou administrateur requises pour accéder à l’outil terrain.",
+      "goDashboard": "Accéder à mon espace client",
+      "backHome": "Retour à l’accueil"
+    }
   }
 }

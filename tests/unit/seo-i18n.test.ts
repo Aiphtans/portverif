@@ -150,19 +150,33 @@ describe('Sitemap, Robots et Matcher src/proxy.ts', () => {
     }
   });
 
-  it('configure robots() pour autoriser les pages publiques et bloquer les zones privées et API', () => {
+  it('configure robots() pour autoriser les pages publiques et bloquer les zones privées, auth et API', () => {
     const config = robots();
     const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
 
     expect(rule?.allow).toBe('/');
     expect(rule?.disallow).toEqual([
       '/api/',
-      '/*/dashboard',
-      '/*/terrain',
+      '/espace-client',
+      '/*/espace-client',
       '/dashboard',
+      '/*/dashboard',
       '/terrain',
+      '/*/terrain',
+      '/connexion',
+      '/*/connexion',
+      '/login',
+      '/*/login',
     ]);
     expect(config.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
+  });
+
+  it('n’inclut aucune route privée ou d’authentification dans sitemap()', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls).toHaveLength(22);
+    for (const privatePath of ['/connexion', '/login', '/espace-client', '/dashboard', '/terrain']) {
+      expect(urls.some((url) => url.includes(privatePath))).toBe(false);
+    }
   });
 
   it('désactive alternateLinks HTTP conflictuel et exclut strictement /api sans bloquer /api-guide', () => {

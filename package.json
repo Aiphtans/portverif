@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run tests/unit/",
-    "test:rules": "npx firebase-tools emulators:exec --only firestore,storage \"npx vitest run tests/security/\""
+    "test:storage": "npx firebase-tools emulators:exec --only storage \"npx vitest run tests/security/storage.rules.test.ts\"",
+    "test:rules": "npx firebase-tools emulators:exec --only firestore,storage \"npx vitest run tests/security/\"",
+    "seed:emulator": "tsx scripts/seed-emulator.ts"
   },
   "dependencies": {
     "firebase": "^13.5.1",

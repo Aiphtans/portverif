@@ -38,7 +38,8 @@
       "quote": "Request a quote",
       "legalNotice": "Legal notice",
       "terms": "Terms & Conditions",
-      "privacy": "Privacy policy"
+      "privacy": "Privacy policy",
+      "clientSpace": "Client login"
     },
     "copyright": "© PortVerif — French Riviera Marina Concierge. {placeholder}",
     "sectorLine": "French Riviera (Antibes to Nice): Antibes · Juan-les-Pins · Villeneuve-Loubet · Saint-Laurent-du-Var · Nice"
@@ -419,5 +420,109 @@
     "description": "The page you requested does not exist or has been moved. Browse our marina guides from Antibes to Nice or submit a quote request.",
     "backHome": "Back to home",
     "requestQuote": "Request a quote"
+  },
+  "auth": {
+    "header": {
+      "backHome": "Back to website",
+      "ariaLabel": "Authentication navigation"
+    },
+    "login": {
+      "metadata": {
+        "title": "Member sign in",
+        "description": "Sign in to your PortVerif boat owner portal or field operator workspace."
+      },
+      "eyebrow": "Secure access",
+      "title": "Sign in to your PortVerif account",
+      "subtitle": "Access your vessel’s timestamped visual reports or sign in to the marina field workspace according to your role.",
+      "requiredLegend": "Required fields",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "owner@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "showPasswordShort": "Show",
+      "hidePasswordShort": "Hide",
+      "forgotPasswordLink": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "unconfigured": "Firebase Authentication is not configured in this environment yet.",
+      "noAccountNote": "Owner and operator accounts are activated after onboarding. Need a yacht watch proposal?",
+      "requestQuoteLink": "Request a quote",
+      "reset": {
+        "title": "Reset your password",
+        "subtitle": "Enter the email address linked to your account to receive a password reset link.",
+        "submit": "Send reset link",
+        "submitting": "Sending...",
+        "backToLogin": "Back to sign in",
+        "sentNotice": "If an account exists for this email address, a password reset link has been sent."
+      },
+      "errors": {
+        "invalidEmail": "Please enter a valid email address.",
+        "passwordRequired": "Password is required.",
+        "invalidCredentials": "Incorrect email address or password.",
+        "tooManyRequests": "Too many recent sign-in attempts. Please wait before trying again.",
+        "sessionFailed": "Unable to establish a secure server session. Please try again.",
+        "genericError": "An error occurred during authentication."
+      }
+    },
+    "verifyEmail": {
+      "badge": "Verification required",
+      "title": "Confirm your email address",
+      "description": "To protect your personal information and your vessel’s inspection reports, accessing your portal requires a verified email address.",
+      "signedInAs": "Signed in as: {email}",
+      "instructions": "Open the verification email sent to your inbox, then click the refresh button below.",
+      "resendButton": "Resend verification email",
+      "resendingButton": "Sending...",
+      "refreshButton": "I have verified my email",
+      "refreshingButton": "Checking...",
+      "resentSuccess": "A new verification email has been sent. Remember to check your spam folder.",
+      "stillUnverified": "Your email address is not marked as verified yet. Please click the verification link in your inbox first.",
+      "sessionExpired": "Your local session has expired. Please sign out and sign back in to refresh or resend the verification email.",
+      "tooManyRequests": "Please wait a moment before requesting another verification email.",
+      "actionFailed": "Unable to complete this action right now. Please try again."
+    },
+    "roles": {
+      "admin": "Administrator",
+      "operator": "Operator",
+      "owner": "Owner"
+    },
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+    "signOutFailed": "Unable to close your server session right now. Please try again."
+  },
+  "dashboard": {
+    "metadata": {
+      "title": "Owner Dashboard",
+      "description": "PortVerif secure boat owner portal."
+    },
+    "eyebrow": "Owner Portal",
+    "title": "Boat owner dashboard",
+    "welcome": "Signed in as {email}.",
+    "roleBadge": "Role: {role}",
+    "shellNoticeTitle": "Authentication foundation active (Milestone 3A)",
+    "shellNoticeBody": "Your secure server session and email verification are active. Vessel overview and full published report history will be enabled in Milestone 3B.",
+    "backHome": "Back to public website",
+    "goToTerrain": "Open field workspace"
+  },
+  "terrain": {
+    "metadata": {
+      "title": "Field Operator Workspace",
+      "description": "PortVerif internal field operator tool."
+    },
+    "eyebrow": "Field Tool",
+    "title": "PortVerif Field Workspace",
+    "welcome": "Signed in operator: {email}.",
+    "roleBadge": "Active role: {role}",
+    "shellNoticeTitle": "Secure operator foundation active (Milestone 3A)",
+    "shellNoticeBody": "Your server role guard and audited berth access endpoint are active. Offline inspection checklists and field photo uploads arrive in Milestone 3C.",
+    "backDashboard": "Go to owner dashboard",
+    "forbidden": {
+      "code": "403 Error",
+      "title": "Access restricted to authorized operators",
+      "description": "Your account does not hold the operator or administrator permissions required to access the field workspace.",
+      "goDashboard": "Go to my owner dashboard",
+      "backHome": "Back to home"
+    }
   }
 }

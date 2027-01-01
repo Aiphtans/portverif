@@ -31,7 +31,7 @@ type FieldErrors = Partial<Record<string, readonly string[]>>;
 const CLIENT_PHONE_REGEX = /^\+?[0-9][0-9 .-]{6,18}[0-9]$/;
 
 const FIELD_INPUT_CLASSES =
-  'mt-1.5 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-transparent focus:ring-2 focus:ring-riviera-blue-accessible/20';
+  'mt-1.5 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-2 focus:outline-offset-2 focus:outline-riviera-blue-accessible';
 
 function isValidFrequency(value: string): value is QuoteFrequencyValue {
   return (QUOTE_FREQUENCIES as readonly string[]).includes(value);

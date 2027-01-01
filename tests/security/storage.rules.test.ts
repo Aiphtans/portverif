@@ -63,6 +63,14 @@ const getOwner1Storage = () =>
       role: 'owner',
     })
     .storage();
+const getOwner1UnverifiedStorage = () =>
+  testEnv
+    .authenticatedContext('owner-1', {
+      email: 'owner1@exemple.fr',
+      email_verified: false,
+      role: 'owner',
+    })
+    .storage();
 const getOwner2Storage = () =>
   testEnv
     .authenticatedContext('owner-2', {
@@ -122,16 +130,28 @@ afterAll(async () => {
 });
 
 describe('Storage Rules — Photos d’inspections et médias publics', () => {
-  it('réserve la lecture/listage des photos d’inspection aux opérateurs et admins vérifiés (URLs signées serveur pour les clients)', async () => {
+  it('refuse toute lecture/listage direct client (anonyme, non vérifié, anti-IDOR) et réserve la lecture aux opérateurs/admins vérifiés', async () => {
+    // Anonyme et propriétaires non vérifiés refusés
     await assertFails(getBytes(ref(getAnonStorage(), DRAFT_PHOTO_PATH)));
+    await assertFails(getBytes(ref(getOwner1UnverifiedStorage(), PUBLISHED_PHOTO_PATH)));
+    await assertFails(getBytes(ref(getOperatorUnverifiedStorage(), DRAFT_PHOTO_PATH)));
+
+    // Anti-IDOR et blocage des lectures directes client (URLs signées serveur dédiées aux clients)
     await assertFails(getBytes(ref(getOwner1Storage(), DRAFT_PHOTO_PATH)));
     await assertFails(getBytes(ref(getOwner1Storage(), PUBLISHED_PHOTO_PATH)));
     await assertFails(getBytes(ref(getOwner2Storage(), PUBLISHED_PHOTO_PATH)));
     await assertFails(
       listAll(ref(getOwner1Storage(), 'inspections/owner-1/boat-1/insp-published')),
     );
-    await assertFails(getBytes(ref(getOperatorUnverifiedStorage(), DRAFT_PHOTO_PATH)));
+    await assertFails(
+      uploadBytes(
+        ref(getOwner1UnverifiedStorage(), 'inspections/owner-1/boat-1/insp-draft/u.webp'),
+        TINY_WEBP,
+        { contentType: 'image/webp' },
+      ),
+    );
 
+    // Opérateur et admin vérifiés autorisés
     await assertSucceeds(getBytes(ref(getOperatorStorage(), DRAFT_PHOTO_PATH)));
     await assertSucceeds(
       listAll(ref(getOperatorStorage(), 'inspections/owner-1/boat-1/insp-published')),
@@ -139,12 +159,26 @@ describe('Storage Rules — Photos d’inspections et médias publics', () => {
     await assertSucceeds(getBytes(ref(getAdminStorage(), PUBLISHED_PHOTO_PATH)));
   });
 
-  it('autorise l’upload opérateur d’images <= 5 Mo sans écrasement/suppression, et réserve écrasement/delete à l’admin', async () => {
-    const newPhoto = ref(
+  it('autorise l’upload opérateur WebP/JPEG <= 5 Mo sans écrasement/suppression, bloque > 5 Mo et non-images (HTML/PDF)', async () => {
+    const newJpeg = ref(
       getOperatorStorage(),
       'inspections/owner-1/boat-1/insp-draft/cale.jpg',
     );
-    await assertSucceeds(uploadBytes(newPhoto, TINY_JPEG, { contentType: 'image/jpeg' }));
+    const newWebp = ref(
+      getOperatorStorage(),
+      'inspections/owner-1/boat-1/insp-draft/pont-avant.webp',
+    );
+    await assertSucceeds(uploadBytes(newJpeg, TINY_JPEG, { contentType: 'image/jpeg' }));
+    await assertSucceeds(uploadBytes(newWebp, TINY_WEBP, { contentType: 'image/webp' }));
+
+    // Upload admin WebP autorisé
+    await assertSucceeds(
+      uploadBytes(
+        ref(getAdminStorage(), 'inspections/owner-1/boat-1/insp-draft/admin.webp'),
+        TINY_WEBP,
+        { contentType: 'image/webp' },
+      ),
+    );
 
     // Écrasement ou suppression interdit pour opérateur et propriétaire
     await assertFails(
@@ -160,13 +194,27 @@ describe('Storage Rules — Photos d’inspections et médias publics', () => {
         { contentType: 'image/jpeg' },
       ),
     );
+    await assertFails(
+      uploadBytes(
+        ref(getOwner2Storage(), 'inspections/owner-1/boat-1/insp-draft/idor.webp'),
+        TINY_WEBP,
+        { contentType: 'image/webp' },
+      ),
+    );
 
-    // Refus MIME non autorisé et taille > 5 Mo
+    // Refus fichiers non-images (application/pdf, text/html) et taille > 5 Mo
     await assertFails(
       uploadBytes(
         ref(getOperatorStorage(), 'inspections/owner-1/boat-1/insp-draft/doc.pdf'),
         TINY_JPEG,
         { contentType: 'application/pdf' },
+      ),
+    );
+    await assertFails(
+      uploadBytes(
+        ref(getOperatorStorage(), 'inspections/owner-1/boat-1/insp-draft/payload.html'),
+        new TextEncoder().encode('<script>alert(1)</script>'),
+        { contentType: 'text/html' },
       ),
     );
     const oversized = new Uint8Array(5 * 1024 * 1024 + 1);

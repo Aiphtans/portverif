@@ -15,6 +15,8 @@ const { mockAdd, mockCollection, mockGetAdminDb, mockServerTimestamp } = vi.hois
   };
 });
 
+vi.mock('server-only', () => ({}));
+
 vi.mock('@/lib/firebase/admin', () => ({
   getAdminDb: mockGetAdminDb,
 }));
