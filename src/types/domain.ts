@@ -169,7 +169,7 @@ export interface InspectionAmendment {
 // 5. Collection `quotes/{quoteId}` — Demandes de devis (création serveur)
 // =============================================================================
 
-export type QuoteFrequency = 'ponctuel' | 'mensuel' | 'bimensuel' | 'hebdomadaire';
+export type QuoteFrequency = 'mensuel' | 'bimensuel' | 'hebdomadaire' | 'ponctuel_bms';
 export type QuoteStatus =
   | 'new'
   | 'contacted'
