@@ -1,0 +1,407 @@
+{
+  "metadata": {
+    "siteName": "PortVerif",
+    "titleDefault": "PortVerif — Conciergerie et vérification technique nautique (Antibes – Nice)",
+    "titleTemplate": "%s | PortVerif",
+    "description": "Surveillance visuelle au port, rondes pré/post-BMS et comptes rendus photographiques horodatés pour propriétaires de bateaux entre Antibes et Nice."
+  },
+  "brand": {
+    "name": "PortVerif",
+    "sectorShort": "Antibes – Nice",
+    "signature": "La sérénité au port, toute l’année.",
+    "placeholderToComplete": "[À COMPLÉTER AVANT MISE EN LIGNE]",
+    "indicativePricingBanner": "[TARIFS INDICATIFS À CONFIRMER]",
+    "visualDisclaimer": "Les visites PortVerif sont des constats visuels horodatés et ne constituent ni une expertise maritime, ni un diagnostic technique, ni un contrôle réglementaire."
+  },
+  "nav": {
+    "ariaLabel": "Navigation principale",
+    "home": "Accueil",
+    "ports": "Ports",
+    "pricing": "Tarifs",
+    "requestQuote": "Demander un devis",
+    "languageSwitcher": {
+      "label": "Sélecteur de langue",
+      "switchTo": {
+        "fr": "FR — Français",
+        "en": "EN — Anglais"
+      }
+    }
+  },
+  "footer": {
+    "description": "Conciergerie et vérification visuelle nautique entre Antibes et Nice. Les rapports de visite sont des comptes rendus visuels horodatés et ne constituent ni une expertise maritime, ni un contrôle technique ou réglementaire.",
+    "contactLabel": "Coordonnées commerciales : {placeholder}",
+    "portsTitle": "Ports couverts",
+    "infoTitle": "Informations",
+    "links": {
+      "pricing": "Tarifs indicatifs",
+      "quote": "Demander un devis",
+      "legalNotice": "Mentions légales",
+      "terms": "Conditions générales (CGV)",
+      "privacy": "Politique de confidentialité"
+    },
+    "copyright": "© PortVerif — Conciergerie nautique Côte d’Azur. {placeholder}",
+    "sectorLine": "Secteur : Antibes · Juan-les-Pins · Villeneuve-Loubet · Saint-Laurent-du-Var · Nice"
+  },
+  "home": {
+    "metadata": {
+      "title": "Conciergerie & vérification technique nautique entre Antibes et Nice",
+      "description": "Surveillance visuelle au port, rondes pré/post-BMS et comptes rendus photographiques horodatés entre Port Vauban (Antibes) et Port Lympia (Nice)."
+    },
+    "jsonLd": {
+      "description": "Conciergerie et vérification visuelle nautique entre Antibes et Nice : comptes rendus horodatés et suivi post-BMS."
+    },
+    "hero": {
+      "portsBadge": "Antibes · Juan-les-Pins · Villeneuve-Loubet · Saint-Laurent-du-Var · Nice",
+      "title": "Conciergerie & vérification technique nautique entre Antibes et Nice",
+      "signature": "La sérénité au port, toute l’année.",
+      "description": "Pour les propriétaires non-résidents : rondes visuelles périodiques ou après coup de vent (BMS), suivies d’un compte rendu photographique horodaté. Chaque visite est un constat visuel structuré, et non une expertise technique ou réglementaire.",
+      "ctaQuote": "Demander un devis",
+      "ctaPricing": "Voir les formules indicatives"
+    },
+    "portsSection": {
+      "title": "Les 5 ports couverts sur la Côte d’Azur",
+      "subtitle": "Découvrez les points de vigilance locaux, l’exposition météo et les délais post-BMS indicatifs pour votre port d’attache.",
+      "portLink": "Fiche port →",
+      "portQuoteCta": "Devis pour ce port"
+    },
+    "sampleReport": {
+      "eyebrow": "Exemple de livrable (données fictives d’illustration)",
+      "title": "Aperçu d’un rapport d’inspection visuelle type",
+      "badgeCount": "8 points de contrôle visuel",
+      "cardTitle": "Rapport type — Ronde de routine (illustration)",
+      "cardSubtitle": "Constat visuel documenté sur le ponton et les zones accessibles",
+      "overallStatus": "Statut global exemple : À surveiller",
+      "items": {
+        "amarres": {
+          "label": "Amarres",
+          "status": "OK",
+          "note": "Tensions équilibrées, protections anti-ragage en place."
+        },
+        "pareBattages": {
+          "label": "Pare-battages",
+          "status": "OK",
+          "note": "Alignement et maintien corrects le long du quai."
+        },
+        "fondsDeCale": {
+          "label": "Fonds de cale",
+          "status": "OK",
+          "note": "Fonds accessibles secs au contrôle visuel."
+        },
+        "vannes": {
+          "label": "Vannes",
+          "status": "OK",
+          "note": "Vannes visibles en position conforme, absence de suintement."
+        },
+        "courant230V": {
+          "label": "230V",
+          "status": "OK",
+          "note": "Rallonge de quai verrouillée, voyant d’alimentation actif."
+        },
+        "batteries": {
+          "label": "Batteries",
+          "status": "À surveiller",
+          "note": "Tension service relevée à 12,3 V au tableau de bord — suivi recommandé."
+        },
+        "aeration": {
+          "label": "Aération",
+          "status": "OK",
+          "note": "Ventilation passive vérifiée, absence d’odeur d’humidité."
+        },
+        "controlePont": {
+          "label": "Contrôle pont",
+          "status": "OK",
+          "note": "Tauds tendus, dalots dégagés, capots fermés."
+        }
+      }
+    },
+    "process": {
+      "title": "Un processus clair en 3 étapes",
+      "steps": {
+        "step1": {
+          "number": "01",
+          "title": "Qualification de votre besoin",
+          "description": "Vous indiquez votre port, les caractéristiques du navire et la fréquence souhaitée via le formulaire de devis sécurisé."
+        },
+        "step2": {
+          "number": "02",
+          "title": "Ronde structurée au ponton",
+          "description": "Un opérateur réalise la vérification visuelle selon la grille définie (routine, pré-BMS, post-BMS ou ponctuelle) avec photos horodatées."
+        },
+        "step3": {
+          "number": "03",
+          "title": "Compte rendu illustré",
+          "description": "Vous consultez un rapport lisible présentant l’état de chaque point de contrôle et les éventuelles alertes à anticiper."
+        }
+      }
+    }
+  },
+  "portPage": {
+    "notFoundTitle": "Port introuvable",
+    "serviceJsonLdName": "Conciergerie et vérification visuelle nautique — {portName}",
+    "breadcrumbs": {
+      "ariaLabel": "Fil d’Ariane",
+      "home": "Accueil",
+      "ports": "Ports"
+    },
+    "hero": {
+      "ctaQuote": "Demander un devis à {portName}",
+      "ctaPricing": "Consulter les formules indicatives"
+    },
+    "weatherSection": {
+      "title": "Exposition météo & contexte local",
+      "coordinatesLabel": "Repères géographiques : {lat}° N, {lng}° E"
+    },
+    "checkpointsSection": {
+      "title": "Points de contrôle prioritaires",
+      "postBmsLabel": "Délai indicatif post-BMS"
+    },
+    "faqSection": {
+      "title": "Questions fréquentes — {portName}"
+    },
+    "neighborsSection": {
+      "title": "Ports voisins couverts",
+      "subtitle": "Consultez nos fiches dédiées sur le secteur Antibes – Nice :",
+      "discoverLink": "Découvrir →"
+    }
+  },
+  "pricing": {
+    "metadata": {
+      "title": "Tarifs et formules indicatives",
+      "description": "Présentation des trois formules indicatives PortVerif (Mensuelle, Bimensuelle Sérénité, Ponctuelle / Alerte BMS) entre Antibes et Nice."
+    },
+    "banner": "{indicativeBadge} — Les grilles tarifaires définitives dépendent de la longueur du navire, du port d’attache et des options retenues : {placeholder}.",
+    "hero": {
+      "title": "Formules de surveillance visuelle au port",
+      "subtitle": "Chaque proposition est établie sur devis après prise en compte de votre port, de la taille du bateau et des accès ponton."
+    },
+    "priceNotice": "Tarif : sur devis — [TARIFS INDICATIFS À CONFIRMER]",
+    "ctaTemplate": "Demander un devis ({planTitle})",
+    "plans": {
+      "mensuel": {
+        "title": "Formule Mensuelle",
+        "frequency": "1 visite visuelle planifiée par mois",
+        "badge": "Suivi essentiel",
+        "description": "Idéale pour les navires amarrés sur des postes abrités nécessitant un contrôle visuel régulier hors saison.",
+        "features": {
+          "f1": "Grille visuelle complète (amarres, pare-battages, pont, cales accessibles, 230V)",
+          "f2": "Compte rendu photographique horodaté",
+          "f3": "Signalement rapide en cas d’anomalie constatée"
+        }
+      },
+      "bimensuel": {
+        "title": "Formule Bimensuelle Sérénité",
+        "frequency": "2 visites visuelles planifiées par mois",
+        "badge": "La plus demandée",
+        "description": "Conçue pour les propriétaires non-résidents souhaitant une veille régulière toute l’année entre Antibes et Nice.",
+        "features": {
+          "f1": "2 rondes visuelles mensuelles espacées d’environ 15 jours",
+          "f2": "Aération cabine et suivi visuel des tauds, batteries (si accessibles) et fonds",
+          "f3": "Priorité de planification pour les compléments post-BMS"
+        }
+      },
+      "ponctuel_bms": {
+        "title": "Ponctuelle / Alerte BMS",
+        "frequency": "Intervention à la demande (pré ou post-BMS)",
+        "badge": "À la carte",
+        "description": "Passage ciblé avant ou après un bulletin météo spécial (coup de vent), avant votre arrivée ou durant une absence ponctuelle.",
+        "features": {
+          "f1": "Vérification visuelle ciblée des amarres, pare-battages et tauds",
+          "f2": "Constat photographique horodaté sous délai convenu",
+          "f3": "Possibilité de compléter une formule mensuelle ou bimensuelle"
+        }
+      }
+    }
+  },
+  "quotePage": {
+    "metadata": {
+      "title": "Demander un devis",
+      "description": "Demandez un devis personnalisé pour la surveillance visuelle et la conciergerie de votre bateau entre Antibes et Nice."
+    },
+    "eyebrow": "Devis personnalisé",
+    "title": "Demander un devis PortVerif",
+    "description": "Indiquez votre port d’attache entre Antibes et Nice, la longueur du navire et la fréquence souhaitée. Votre demande est enregistrée de manière sécurisée afin que nous puissions qualifier votre besoin.",
+    "loadingFallback": "Chargement du formulaire de devis..."
+  },
+  "quoteForm": {
+    "frequencyLabels": {
+      "mensuel": "Mensuelle (1 visite / mois)",
+      "bimensuel": "Bimensuelle Sérénité (2 visites / mois)",
+      "hebdomadaire": "Hebdomadaire (1 visite / semaine)",
+      "ponctuel_bms": "Ponctuelle / Alerte BMS"
+    },
+    "fields": {
+      "fullName": {
+        "label": "Nom et prénom",
+        "placeholder": "Jean Dupont"
+      },
+      "email": {
+        "label": "Adresse email",
+        "placeholder": "proprietaire@exemple.fr"
+      },
+      "phone": {
+        "label": "Téléphone",
+        "placeholder": "+33 6 12 34 56 78"
+      },
+      "portId": {
+        "label": "Port d’attache",
+        "placeholder": "Sélectionner un port..."
+      },
+      "boatLengthMeters": {
+        "label": "Longueur du navire (en mètres, 4 à 60 m)",
+        "placeholder": "10.5"
+      },
+      "desiredFrequency": {
+        "label": "Fréquence souhaitée",
+        "placeholder": "Choisir une fréquence..."
+      },
+      "message": {
+        "label": "Précisions complémentaires (type de bateau, besoins particuliers)",
+        "placeholder": "Ex. Voilier 11 m, vigilance particulière après coup de vent. Ne saisissez ni code de ponton ni code d’alarme ici.",
+        "securityHint": "Par sécurité, ne saisissez aucun code d’accès ponton ni information de clé dans ce formulaire public."
+      },
+      "honeypot": {
+        "label": "Site web"
+      },
+      "consentRgpd": "J’accepte que mes données soient traitées par PortVerif uniquement pour étudier et répondre à ma demande de devis, conformément à la <privacyLink>politique de confidentialité</privacyLink>."
+    },
+    "turnstile": {
+      "unconfigured": "Protection anti-spam Cloudflare Turnstile non configurée dans cet environnement (variable <envVar>NEXT_PUBLIC_TURNSTILE_SITE_KEY</envVar> manquante). L’envoi en ligne nécessite l’activation de cette clé.",
+      "poweredBy": "Vérification anti-spam assurée par Cloudflare Turnstile."
+    },
+    "actions": {
+      "disclaimer": "Les visites PortVerif sont des constats visuels horodatés, sans valeur d’expertise technique ou réglementaire.",
+      "submit": "Envoyer la demande de devis",
+      "submitting": "Envoi en cours..."
+    },
+    "errors": {
+      "fixFields": "Veuillez corriger les champs signalés avant l’envoi.",
+      "turnstileRequired": "Veuillez valider la vérification anti-spam Cloudflare Turnstile avant de soumettre la demande.",
+      "turnstileFailed": "La vérification anti-spam a rencontré un problème. Veuillez réessayer.",
+      "submitFailed": "Impossible d’enregistrer votre demande pour le moment.",
+      "networkError": "Erreur réseau lors de l’envoi de votre demande. Veuillez vérifier votre connexion et réessayer."
+    },
+    "success": {
+      "badge": "Demande enregistrée",
+      "title": "Merci, votre demande de devis a bien été transmise.",
+      "reference": "Votre dossier porte la référence suivante : <ref>{quoteId}</ref>.",
+      "nextSteps": "L’équipe PortVerif étudiera votre demande en fonction du port sélectionné, de la longueur du navire et de la fréquence demandée avant de vous transmettre une proposition détaillée.",
+      "newRequest": "Envoyer une autre demande",
+      "backHome": "Retour à l’accueil"
+    },
+    "validation": {
+      "fullName": {
+        "required": "Le nom complet est requis.",
+        "min": "Le nom doit contenir au moins 2 caractères.",
+        "max": "Le nom ne peut pas dépasser 100 caractères."
+      },
+      "email": {
+        "required": "L’adresse email est requise.",
+        "invalid": "Veuillez saisir une adresse email valide."
+      },
+      "phone": {
+        "required": "Le numéro de téléphone est requis.",
+        "min": "Le numéro de téléphone doit contenir au moins 8 caractères.",
+        "max": "Le numéro de téléphone ne peut pas dépasser 20 caractères.",
+        "invalidFormat": "Format de téléphone invalide (ex. +33 6 12 34 56 78).",
+        "invalidDigits": "Le numéro doit comporter entre 8 et 15 chiffres."
+      },
+      "portId": {
+        "invalid": "Veuillez sélectionner un port couvert valide."
+      },
+      "boatLengthMeters": {
+        "required": "La longueur du navire est requise.",
+        "notNumber": "La longueur du navire doit être un nombre.",
+        "notFinite": "La longueur du navire doit être un nombre fini.",
+        "min": "La longueur minimale prise en charge est de 4 mètres.",
+        "max": "La longueur maximale prise en charge est de 60 mètres."
+      },
+      "desiredFrequency": {
+        "invalid": "Veuillez choisir une fréquence de visite valide."
+      },
+      "message": {
+        "max": "Le message ne peut pas dépasser 1 000 caractères."
+      },
+      "consentRgpd": {
+        "required": "Votre consentement au traitement des données est obligatoire."
+      }
+    }
+  },
+  "legal": {
+    "mentionsLegales": {
+      "metadata": {
+        "title": "Mentions légales",
+        "description": "Mentions légales du site PortVerif."
+      },
+      "title": "Mentions légales",
+      "subtitle": "Document préparatoire — informations juridiques à compléter avant mise en production.",
+      "section1": {
+        "title": "1. Éditeur du site",
+        "companyName": "Dénomination / Raison sociale : PortVerif — {placeholder}",
+        "legalForm": "Forme juridique et capital social : {placeholder}",
+        "registration": "Numéro SIRET / RCS : {placeholder}",
+        "address": "Adresse du siège social : {placeholder}",
+        "director": "Directeur de la publication : {placeholder}",
+        "contact": "Email / Téléphone de contact : {placeholder}"
+      },
+      "section2": {
+        "title": "2. Hébergement",
+        "body": "Plateforme d’hébergement prévue : Google Cloud / Firebase App Hosting (région Union Européenne) — coordonnées contractuelles précises : {placeholder}."
+      },
+      "section3": {
+        "title": "3. Nature des prestations présentées",
+        "body": "Les vérifications visuelles effectuées par PortVerif donnent lieu à des comptes rendus photographiques horodatés. Elles ne constituent ni une expertise maritime, ni un diagnostic technique approfondi, ni un contrôle réglementaire de sécurité."
+      }
+    },
+    "cgv": {
+      "metadata": {
+        "title": "Conditions générales de vente (CGV)",
+        "description": "Conditions générales de vente et d’intervention PortVerif."
+      },
+      "title": "Conditions générales de vente (CGV)",
+      "subtitle": "Trame contractuelle à faire valider avant ouverture commerciale.",
+      "section1": {
+        "title": "1. Objet et périmètre",
+        "body": "Les présentes conditions encadrent les prestations de conciergerie nautique et de visite visuelle au port proposées par PortVerif sur les ports convenus entre Antibes et Nice. Identité complète du prestataire et numéro de TVA : {placeholder}."
+      },
+      "section2": {
+        "title": "2. Limites d’intervention et responsabilité",
+        "body": "Les visites réalisées au ponton et à bord portent exclusivement sur les éléments visibles et accessibles selon les autorisations confiées par le propriétaire. Elles ne remplacent en aucun cas une expertise maritime, une révision mécanique ou un contrôle réglementaire.",
+        "insurance": "Assurance responsabilité civile professionnelle : {placeholder}."
+      },
+      "section3": {
+        "title": "3. Devis, tarifs et résiliation",
+        "body": "Toute prestation fait l’objet d’un devis préalable accepté par le client. Conditions tarifaires, modalités de facturation, délais de préavis et droit de rétractation : {placeholder}."
+      }
+    },
+    "confidentialite": {
+      "metadata": {
+        "title": "Politique de confidentialité (RGPD)",
+        "description": "Protection des données personnelles et conformité RGPD de PortVerif."
+      },
+      "title": "Politique de confidentialité (RGPD)",
+      "subtitle": "Informations relatives à la collecte et à la protection de vos données personnelles.",
+      "section1": {
+        "title": "1. Responsable de traitement",
+        "controller": "Responsable de traitement : PortVerif — {placeholder}.",
+        "contact": "Contact pour l’exercice des droits RGPD : {placeholder}."
+      },
+      "section2": {
+        "title": "2. Données collectées et finalités",
+        "purpose": "Les données saisies dans le formulaire de devis (nom, email, téléphone, port d’attache, longueur du navire, fréquence souhaitée, message éventuel) sont collectées uniquement pour qualifier votre demande et préparer une proposition de service.",
+        "security": "La protection anti-spam du formulaire repose sur Cloudflare Turnstile. Les informations sensibles liées à l’accès physique aux navires (codes ponton, emplacement précis, clés) ne sont jamais collectées dans le formulaire public de devis."
+      },
+      "section3": {
+        "title": "3. Conservation et droits",
+        "retention": "Durée exacte de conservation des demandes de devis : {placeholder}.",
+        "rights": "Conformément au RGPD, vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition au traitement de vos données en écrivant à : {placeholder}."
+      }
+    }
+  },
+  "notFound": {
+    "eyebrow": "Erreur 404",
+    "title": "Page introuvable",
+    "description": "La page demandée n’existe pas ou a été déplacée. Retrouvez nos fiches ports entre Antibes et Nice ou formulez une demande de devis.",
+    "backHome": "Retour à l’accueil",
+    "requestQuote": "Demander un devis"
+  }
+}

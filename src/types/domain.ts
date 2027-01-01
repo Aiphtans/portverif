@@ -185,6 +185,7 @@ export interface Quote {
   portId: string;
   boatLengthMeters: number;
   desiredFrequency: QuoteFrequency;
+  locale?: SupportedLocale;
   boatName?: string;
   boatType?: BoatType;
   message?: string;

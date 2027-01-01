@@ -1,10 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import type { AppLocale } from '@/i18n/routing';
 
 interface TurnstileRenderOptions {
   readonly sitekey: string;
   readonly theme?: 'light' | 'dark' | 'auto';
+  readonly language?: AppLocale;
   readonly callback?: (token: string) => void;
   readonly 'expired-callback'?: () => void;
   readonly 'error-callback'?: () => void;
@@ -27,6 +30,7 @@ const TURNSTILE_SCRIPT_SRC =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 interface TurnstileWidgetProps {
+  readonly language: AppLocale;
   readonly resetKey: number;
   readonly onVerify: (token: string) => void;
   readonly onExpire: () => void;
@@ -34,11 +38,13 @@ interface TurnstileWidgetProps {
 }
 
 export function TurnstileWidget({
+  language,
   resetKey,
   onVerify,
   onExpire,
   onError,
 }: TurnstileWidgetProps) {
+  const t = useTranslations('quoteForm.turnstile');
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -68,6 +74,7 @@ export function TurnstileWidget({
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         theme: 'light',
+        language,
         callback: (token) => callbacksRef.current.onVerify(token),
         'expired-callback': () => callbacksRef.current.onExpire(),
         'error-callback': () => callbacksRef.current.onError(),
@@ -123,7 +130,7 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey]);
+  }, [siteKey, language]);
 
   useEffect(() => {
     if (resetKey > 0 && widgetIdRef.current && window.turnstile) {
@@ -137,9 +144,9 @@ export function TurnstileWidget({
         role="alert"
         className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
       >
-        Protection anti-spam Cloudflare Turnstile non configurée dans cet environnement (variable{' '}
-        <code className="font-mono text-xs">NEXT_PUBLIC_TURNSTILE_SITE_KEY</code> manquante).
-        L’envoi en ligne nécessite l’activation de cette clé.
+        {t.rich('unconfigured', {
+          envVar: (chunks) => <code className="font-mono text-xs">{chunks}</code>,
+        })}
       </div>
     );
   }
@@ -147,9 +154,7 @@ export function TurnstileWidget({
   return (
     <div className="space-y-1.5">
       <div ref={containerRef} className="min-h-[65px]" />
-      <p className="text-xs text-slate-600">
-        Vérification anti-spam assurée par Cloudflare Turnstile.
-      </p>
+      <p className="text-xs text-slate-600">{t('poweredBy')}</p>
     </div>
   );
 }

@@ -284,6 +284,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     portId,
     boatLengthMeters,
     desiredFrequency,
+    locale,
     message,
   } = validation.data;
 
@@ -294,6 +295,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     portId,
     boatLengthMeters,
     desiredFrequency,
+    locale,
     status: 'new',
     consentRgpdAt: FieldValue.serverTimestamp(),
     createdAt: FieldValue.serverTimestamp(),

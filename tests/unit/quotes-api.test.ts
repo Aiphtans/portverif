@@ -74,6 +74,7 @@ describe('Schéma Zod de devis (quoteSchema & quoteServerSchema)', () => {
       portId: 'port-vauban-antibes',
       boatLengthMeters: 12.5,
       desiredFrequency: 'bimensuel',
+      locale: 'fr',
       message: 'Voilier amarré quai Sud.',
       consentRgpd: true,
       website: '',
@@ -277,6 +278,7 @@ describe('Route POST /api/quotes', () => {
       portId: 'port-vauban-antibes',
       boatLengthMeters: 12.5,
       desiredFrequency: 'bimensuel',
+      locale: 'fr',
       message: 'Voilier amarré quai Sud.',
       status: 'new',
     });
@@ -285,6 +287,44 @@ describe('Route POST /api/quotes', () => {
     expect(savedDoc).not.toHaveProperty('turnstileToken');
     expect(savedDoc).not.toHaveProperty('website');
     expect(savedDoc).not.toHaveProperty('consentRgpd');
+  });
+
+  it('enregistre locale="en" lorsqu’il est fourni et rejette un locale invalide (400)', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    const enRes = await POST(
+      makeJsonRequest(
+        { ...VALID_QUOTE_INPUT, locale: 'en', turnstileToken: 'tok-en-123' },
+        { ip: '198.51.100.43' },
+      ),
+    );
+    expect(enRes.status).toBe(201);
+    const savedDoc = mockAdd.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(savedDoc.locale).toBe('en');
+    expect(savedDoc).not.toHaveProperty('turnstileToken');
+    expect(savedDoc).not.toHaveProperty('website');
+
+    const badRes = await POST(
+      makeJsonRequest(
+        { ...VALID_QUOTE_INPUT, locale: 'de', turnstileToken: 'tok-de-123' },
+        { ip: '198.51.100.44' },
+      ),
+    );
+    expect(badRes.status).toBe(400);
+    const badBody = (await badRes.json()) as {
+      ok: boolean;
+      fieldErrors?: Record<string, string[]>;
+    };
+    expect(badBody.ok).toBe(false);
+    expect(badBody.fieldErrors?.locale).toBeDefined();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockAdd).toHaveBeenCalledTimes(1);
   });
 
   it('applique le rate-limit par IP après 5 requêtes et renvoie 429', async () => {

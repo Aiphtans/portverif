@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { hasLocale } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/public/JsonLd';
 import {
@@ -8,25 +9,37 @@ import {
   getPortBySlug,
   type PortSlug,
 } from '@/data/ports';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { Link } from '@/i18n/navigation';
+import { routing, type AppLocale } from '@/i18n/routing';
+import { buildSeoAlternates, getLocalizedUrl } from '@/lib/seo/alternates';
+import { SITE_NAME } from '@/lib/site';
 
 export const dynamicParams = false;
 
 interface PortPageProps {
-  readonly params: Promise<{ slug: string }>;
+  readonly params: Promise<{ locale: string; slug: string }>;
 }
 
-export function generateStaticParams(): Array<{ slug: PortSlug }> {
-  return CANONICAL_PORT_SLUGS.map((slug) => ({ slug }));
+export function generateStaticParams(): Array<{ locale: AppLocale; slug: PortSlug }> {
+  return routing.locales.flatMap((locale) =>
+    CANONICAL_PORT_SLUGS.map((slug) => ({ locale, slug })),
+  );
 }
 
 export async function generateMetadata({ params }: PortPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const port = getPortBySlug(slug);
+  const { locale, slug } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    return {};
+  }
+
+  setRequestLocale(locale);
+  const port = getPortBySlug(locale, slug);
 
   if (!port) {
+    const t = await getTranslations({ locale, namespace: 'portPage' });
     return {
-      title: 'Port introuvable',
+      title: t('notFoundTitle'),
     };
   }
 
@@ -34,31 +47,39 @@ export async function generateMetadata({ params }: PortPageProps): Promise<Metad
     title: port.seo.title,
     description: port.seo.description,
     keywords: [...port.seo.keywords],
-    alternates: {
-      canonical: `/ports/${port.slug}`,
-    },
+    ...buildSeoAlternates(locale, '/ports/[slug]', port.slug),
   };
 }
 
 export default async function PortDetailPage({ params }: PortPageProps) {
-  const { slug } = await params;
-  const port = getPortBySlug(slug);
+  const { locale, slug } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  setRequestLocale(locale);
+  const port = getPortBySlug(locale, slug);
 
   if (!port) {
     notFound();
   }
 
-  const neighbors = getNeighboringPorts(port);
+  const t = await getTranslations({ locale, namespace: 'portPage' });
+  const neighbors = getNeighboringPorts(locale, port);
+  const portUrl = getLocalizedUrl(locale, '/ports/[slug]', port.slug);
 
   const serviceJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: `Conciergerie et vérification visuelle nautique — ${port.name}`,
+    name: t('serviceJsonLdName', { portName: port.name }),
     description: port.seo.description,
+    inLanguage: locale,
+    url: portUrl,
     provider: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: getLocalizedUrl(locale, '/'),
     },
     areaServed: {
       '@type': 'Place',
@@ -80,6 +101,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage: locale,
     mainEntity: port.faq.map((item) => ({
       '@type': 'Question',
       name: item.question,
@@ -97,13 +119,13 @@ export default async function PortDetailPage({ params }: PortPageProps) {
 
       <section className="bg-ocean-navy text-white">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
-          <nav aria-label="Fil d’Ariane" className="text-xs text-slate-300">
+          <nav aria-label={t('breadcrumbs.ariaLabel')} className="text-xs text-slate-300">
             <Link href="/" className="hover:text-turquoise">
-              Accueil
+              {t('breadcrumbs.home')}
             </Link>{' '}
             /{' '}
-            <Link href="/#ports" className="hover:text-turquoise">
-              Ports
+            <Link href={{ pathname: '/', hash: 'ports' }} className="hover:text-turquoise">
+              {t('breadcrumbs.ports')}
             </Link>{' '}
             / <span className="text-white">{port.name}</span>
           </nav>
@@ -118,16 +140,16 @@ export default async function PortDetailPage({ params }: PortPageProps) {
 
           <div className="mt-7 flex flex-wrap gap-4">
             <Link
-              href={`/devis?port=${port.slug}`}
+              href={{ pathname: '/devis', query: { port: port.slug } }}
               className="inline-flex items-center justify-center rounded-lg bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
             >
-              Demander un devis à {port.name}
+              {t('hero.ctaQuote', { portName: port.name })}
             </Link>
             <Link
               href="/tarifs"
-              className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20"
             >
-              Consulter les formules indicatives
+              {t('hero.ctaPricing')}
             </Link>
           </div>
         </div>
@@ -136,9 +158,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
         <section className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-ocean-navy">
-              Exposition météo &amp; contexte local
-            </h2>
+            <h2 className="text-lg font-bold text-ocean-navy">{t('weatherSection.title')}</h2>
             <p className="mt-3 text-sm leading-relaxed text-anthracite">{port.weatherExposure}</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-700">
               {port.nauticalSpecifics.map((detail) => (
@@ -152,13 +172,15 @@ export default async function PortDetailPage({ params }: PortPageProps) {
               ))}
             </ul>
             <p className="mt-4 text-xs text-slate-500">
-              Repères géographiques : {port.coordinates.lat.toFixed(4)}° N,{' '}
-              {port.coordinates.lng.toFixed(4)}° E
+              {t('weatherSection.coordinatesLabel', {
+                lat: port.coordinates.lat.toFixed(4),
+                lng: port.coordinates.lng.toFixed(4),
+              })}
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-ocean-navy">Points de contrôle prioritaires</h2>
+            <h2 className="text-lg font-bold text-ocean-navy">{t('checkpointsSection.title')}</h2>
             <ul className="mt-4 space-y-2.5 text-sm text-anthracite">
               {port.priorityCheckpoints.map((checkpoint) => (
                 <li key={checkpoint} className="flex items-start gap-2.5">
@@ -172,7 +194,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
             </ul>
             <div className="mt-6 rounded-xl border border-slate-200 bg-pearl-grey p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-ocean-navy">
-                Délai indicatif post-BMS
+                {t('checkpointsSection.postBmsLabel')}
               </p>
               <p className="mt-1 text-sm text-anthracite">{port.postBmsDelay}</p>
             </div>
@@ -181,11 +203,14 @@ export default async function PortDetailPage({ params }: PortPageProps) {
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <h2 className="text-xl font-bold text-ocean-navy">
-            Questions fréquentes — {port.name}
+            {t('faqSection.title', { portName: port.name })}
           </h2>
           <dl className="mt-6 space-y-5">
             {port.faq.map((item) => (
-              <div key={item.question} className="border-b border-slate-100 pb-5 last:border-b-0 last:pb-0">
+              <div
+                key={item.question}
+                className="border-b border-slate-100 pb-5 last:border-b-0 last:pb-0"
+              >
                 <dt className="text-base font-semibold text-ocean-navy">{item.question}</dt>
                 <dd className="mt-2 text-sm leading-relaxed text-slate-700">{item.answer}</dd>
               </div>
@@ -194,10 +219,8 @@ export default async function PortDetailPage({ params }: PortPageProps) {
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-ocean-navy">Ports voisins couverts</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Consultez nos fiches dédiées sur le secteur Antibes – Nice :
-          </p>
+          <h2 className="text-lg font-bold text-ocean-navy">{t('neighborsSection.title')}</h2>
+          <p className="mt-1 text-sm text-slate-600">{t('neighborsSection.subtitle')}</p>
           <div
             className={`mt-4 grid gap-4 ${
               neighbors.length >= 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'
@@ -206,7 +229,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
             {neighbors.map((neighbor) => (
               <Link
                 key={neighbor.slug}
-                href={`/ports/${neighbor.slug}`}
+                href={{ pathname: '/ports/[slug]', params: { slug: neighbor.slug } }}
                 className="flex items-center justify-between rounded-xl border border-slate-200 bg-pearl-grey p-4 transition-colors hover:border-riviera-blue-accessible"
               >
                 <div>
@@ -216,7 +239,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-riviera-blue-accessible">
-                  Découvrir →
+                  {t('neighborsSection.discoverLink')}
                 </span>
               </Link>
             ))}

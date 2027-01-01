@@ -1,0 +1,407 @@
+{
+  "metadata": {
+    "siteName": "PortVerif",
+    "titleDefault": "PortVerif — Yacht Watch & Marina Concierge on the French Riviera (Antibes to Nice)",
+    "titleTemplate": "%s | PortVerif",
+    "description": "Visual boat checks at the marina, pre/post-storm (BMS) rounds, and timestamped photo inspection reports for yacht owners on the French Riviera (Antibes to Nice)."
+  },
+  "brand": {
+    "name": "PortVerif",
+    "sectorShort": "Antibes – Nice",
+    "signature": "Peace of mind at the marina, all year round.",
+    "placeholderToComplete": "[TO BE COMPLETED BEFORE LAUNCH]",
+    "indicativePricingBanner": "[INDICATIVE PRICING TO BE CONFIRMED]",
+    "visualDisclaimer": "PortVerif visits are timestamped visual inspection reports and do not constitute a marine survey, technical diagnostics, or a statutory safety inspection."
+  },
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "home": "Home",
+    "ports": "Marinas",
+    "pricing": "Pricing",
+    "requestQuote": "Request a quote",
+    "languageSwitcher": {
+      "label": "Language switcher",
+      "switchTo": {
+        "fr": "FR — French",
+        "en": "EN — English"
+      }
+    }
+  },
+  "footer": {
+    "description": "Yacht watch and marina concierge on the French Riviera (Antibes to Nice). Visit reports are timestamped visual observations and do not constitute a marine survey, technical diagnostics, or a statutory inspection.",
+    "contactLabel": "Commercial contact details: {placeholder}",
+    "portsTitle": "Covered Marinas",
+    "infoTitle": "Information",
+    "links": {
+      "pricing": "Indicative pricing",
+      "quote": "Request a quote",
+      "legalNotice": "Legal notice",
+      "terms": "Terms & Conditions",
+      "privacy": "Privacy policy"
+    },
+    "copyright": "© PortVerif — French Riviera Marina Concierge. {placeholder}",
+    "sectorLine": "French Riviera (Antibes to Nice): Antibes · Juan-les-Pins · Villeneuve-Loubet · Saint-Laurent-du-Var · Nice"
+  },
+  "home": {
+    "metadata": {
+      "title": "Yacht Watch & Marina Concierge on the French Riviera (Antibes to Nice)",
+      "description": "Visual boat checks at the marina, pre/post-gale checks (BMS), and timestamped photographic reports from Port Vauban (Antibes) to Port Lympia (Nice)."
+    },
+    "jsonLd": {
+      "description": "Yacht watch and marina concierge on the French Riviera (Antibes to Nice): timestamped visual boat checks and storm / gale checks (BMS)."
+    },
+    "hero": {
+      "portsBadge": "French Riviera (Antibes to Nice) · Port Vauban · Port Gallice · Baie des Anges · Saint-Laurent-du-Var · Port Lympia",
+      "title": "Yacht Watch & Marina Concierge on the French Riviera (Antibes to Nice)",
+      "signature": "Peace of mind at the marina, all year round.",
+      "description": "For non-resident yacht owners: scheduled boat checks or storm / gale checks (BMS), followed by a timestamped photo report. Each visit is a structured visual inspection, not a marine survey or statutory technical inspection.",
+      "ctaQuote": "Request a quote",
+      "ctaPricing": "View indicative plans"
+    },
+    "portsSection": {
+      "title": "The 5 covered marinas on the French Riviera (Antibes to Nice)",
+      "subtitle": "Explore local watchpoints, weather exposure, and indicative post-storm (BMS) check timeframes for your home berth.",
+      "portLink": "Marina guide →",
+      "portQuoteCta": "Quote for this marina"
+    },
+    "sampleReport": {
+      "eyebrow": "Sample deliverable (illustrative mock data)",
+      "title": "Preview of a sample visual boat check report",
+      "badgeCount": "8 visual check points",
+      "cardTitle": "Sample Report — Routine Yacht Watch Round (illustration)",
+      "cardSubtitle": "Documented visual observation from the pontoon and accessible onboard areas",
+      "overallStatus": "Sample overall status: Monitor",
+      "items": {
+        "amarres": {
+          "label": "Mooring lines",
+          "status": "OK",
+          "note": "Balanced line tension, chafe guards properly positioned."
+        },
+        "pareBattages": {
+          "label": "Fenders",
+          "status": "OK",
+          "note": "Properly aligned and secured along the berth."
+        },
+        "fondsDeCale": {
+          "label": "Bilge",
+          "status": "OK",
+          "note": "Accessible bilge sumps visually dry."
+        },
+        "vannes": {
+          "label": "Seacocks / thru-hulls",
+          "status": "OK",
+          "note": "Visible seacocks in expected position, no weeping observed."
+        },
+        "courant230V": {
+          "label": "230V shore power",
+          "status": "OK",
+          "note": "Shore power lead locked in, supply indicator active."
+        },
+        "batteries": {
+          "label": "Battery bank",
+          "status": "Monitor",
+          "note": "House battery bank reading 12.3 V at the panel — follow-up recommended."
+        },
+        "aeration": {
+          "label": "Ventilation",
+          "status": "OK",
+          "note": "Passive cabin ventilation checked, no damp odor noted."
+        },
+        "controlePont": {
+          "label": "Deck check",
+          "status": "OK",
+          "note": "Covers taut, scuppers clear, hatches closed."
+        }
+      }
+    },
+    "process": {
+      "title": "A clear 3-step process",
+      "steps": {
+        "step1": {
+          "number": "01",
+          "title": "Assessment of your needs",
+          "description": "You specify your home marina, vessel details, and preferred boat check frequency via our secure quote form."
+        },
+        "step2": {
+          "number": "02",
+          "title": "Structured pontoon check",
+          "description": "An operator carries out a visual yacht watch check against the agreed list (routine, pre-storm, post-storm BMS, or one-off) with timestamped photos."
+        },
+        "step3": {
+          "number": "03",
+          "title": "Illustrated visual report",
+          "description": "You review a clear report showing the status of every checkpoint and any alerts requiring early attention."
+        }
+      }
+    }
+  },
+  "portPage": {
+    "notFoundTitle": "Marina not found",
+    "serviceJsonLdName": "Yacht Watch & Marina Concierge — {portName}",
+    "breadcrumbs": {
+      "ariaLabel": "Breadcrumb",
+      "home": "Home",
+      "ports": "Marinas"
+    },
+    "hero": {
+      "ctaQuote": "Request a quote at {portName}",
+      "ctaPricing": "View indicative plans"
+    },
+    "weatherSection": {
+      "title": "Weather exposure & local context",
+      "coordinatesLabel": "Coordinates: {lat}° N, {lng}° E"
+    },
+    "checkpointsSection": {
+      "title": "Priority check points",
+      "postBmsLabel": "Indicative post-gale (BMS) timeframe"
+    },
+    "faqSection": {
+      "title": "Frequently asked questions — {portName}"
+    },
+    "neighborsSection": {
+      "title": "Neighboring covered marinas",
+      "subtitle": "Explore our dedicated marina guides on the French Riviera (Antibes to Nice):",
+      "discoverLink": "Explore →"
+    }
+  },
+  "pricing": {
+    "metadata": {
+      "title": "Indicative pricing & yacht watch plans",
+      "description": "Overview of the three indicative PortVerif yacht watch plans (Monthly, Bi-monthly Serenity, One-Off / Storm Check BMS) on the French Riviera (Antibes to Nice)."
+    },
+    "banner": "{indicativeBadge} — Final pricing depends on vessel length, home marina, and selected options: {placeholder}.",
+    "hero": {
+      "title": "Marina yacht watch plans",
+      "subtitle": "Every proposal is quoted individually based on your home marina, vessel size, and pontoon access arrangements."
+    },
+    "priceNotice": "Pricing: upon quote — [INDICATIVE PRICING TO BE CONFIRMED]",
+    "ctaTemplate": "Request a quote ({planTitle})",
+    "plans": {
+      "mensuel": {
+        "title": "Monthly Plan",
+        "frequency": "1 scheduled visual boat check per month",
+        "badge": "Essential watch",
+        "description": "Ideal for vessels moored on sheltered berths requiring regular off-season visual oversight.",
+        "features": {
+          "f1": "Full visual checklist (mooring lines, fenders, deck, accessible bilge, 230V shore power)",
+          "f2": "Timestamped photographic report",
+          "f3": "Prompt alert if any visible anomaly is observed"
+        }
+      },
+      "bimensuel": {
+        "title": "Bi-monthly Serenity Plan",
+        "frequency": "2 scheduled visual boat checks per month",
+        "badge": "Most requested",
+        "description": "Designed for non-resident owners seeking consistent year-round yacht watch on the French Riviera (Antibes to Nice).",
+        "features": {
+          "f1": "2 visual rounds per month, spaced roughly 15 days apart",
+          "f2": "Cabin ventilation and visual checks of covers, battery bank (if accessible), and bilge",
+          "f3": "Priority scheduling for follow-up storm / gale checks (BMS)"
+        }
+      },
+      "ponctuel_bms": {
+        "title": "One-Off / Gale Check (BMS)",
+        "frequency": "On-demand boat check (pre or post-storm / gale BMS)",
+        "badge": "On demand",
+        "description": "Targeted boat check before or after a Mediterranean gale warning (BMS), prior to your arrival, or during a temporary absence.",
+        "features": {
+          "f1": "Targeted visual check of mooring lines, fenders, and canvas covers",
+          "f2": "Timestamped photographic report within the agreed timeframe",
+          "f3": "Can complement an existing Monthly or Bi-monthly yacht watch plan"
+        }
+      }
+    }
+  },
+  "quotePage": {
+    "metadata": {
+      "title": "Request a quote",
+      "description": "Request a tailored quote for visual yacht watch and marina concierge services on the French Riviera (Antibes to Nice)."
+    },
+    "eyebrow": "Tailored quote",
+    "title": "Request a PortVerif quote",
+    "description": "Specify your home marina on the French Riviera (Antibes to Nice), vessel length, and preferred check frequency. Your request is securely logged so we can assess your requirements.",
+    "loadingFallback": "Loading quote form..."
+  },
+  "quoteForm": {
+    "frequencyLabels": {
+      "mensuel": "Monthly (1 boat check / month)",
+      "bimensuel": "Bi-monthly Serenity (2 boat checks / month)",
+      "hebdomadaire": "Weekly (1 boat check / week)",
+      "ponctuel_bms": "One-off / Storm / gale check (BMS)"
+    },
+    "fields": {
+      "fullName": {
+        "label": "Full name",
+        "placeholder": "John Smith"
+      },
+      "email": {
+        "label": "Email address",
+        "placeholder": "owner@example.com"
+      },
+      "phone": {
+        "label": "Phone number",
+        "placeholder": "+33 6 12 34 56 78"
+      },
+      "portId": {
+        "label": "Home marina",
+        "placeholder": "Select a marina..."
+      },
+      "boatLengthMeters": {
+        "label": "Vessel length (in meters, 4 to 60 m)",
+        "placeholder": "10.5"
+      },
+      "desiredFrequency": {
+        "label": "Preferred frequency",
+        "placeholder": "Select a frequency..."
+      },
+      "message": {
+        "label": "Additional details (vessel type, specific requirements)",
+        "placeholder": "E.g. 11m sailing yacht, extra storm / gale check (BMS) watch. Do not enter pontoon gate codes or alarm codes here.",
+        "securityHint": "For security reasons, never enter pontoon access codes or key details in this public form."
+      },
+      "honeypot": {
+        "label": "Website"
+      },
+      "consentRgpd": "I consent to PortVerif processing my personal data solely to review and respond to my quote request, in accordance with the <privacyLink>privacy policy</privacyLink>."
+    },
+    "turnstile": {
+      "unconfigured": "Cloudflare Turnstile anti-spam protection is not configured in this environment (missing <envVar>NEXT_PUBLIC_TURNSTILE_SITE_KEY</envVar> variable). Online submission requires enabling this key.",
+      "poweredBy": "Anti-spam verification provided by Cloudflare Turnstile."
+    },
+    "actions": {
+      "disclaimer": "PortVerif visits are timestamped visual inspection reports with no status as a marine survey or statutory inspection.",
+      "submit": "Submit quote request",
+      "submitting": "Submitting..."
+    },
+    "errors": {
+      "fixFields": "Please correct the highlighted fields before submitting.",
+      "turnstileRequired": "Please complete the Cloudflare Turnstile anti-spam check before submitting your request.",
+      "turnstileFailed": "Anti-spam verification encountered an error. Please try again.",
+      "submitFailed": "Unable to save your request right now.",
+      "networkError": "Network error while sending your request. Please check your connection and try again."
+    },
+    "success": {
+      "badge": "Request received",
+      "title": "Thank you, your quote request has been received.",
+      "reference": "Your request reference is: <ref>{quoteId}</ref>.",
+      "nextSteps": "The PortVerif team will review your request based on your chosen marina, vessel length, and preferred frequency before sending you a detailed proposal.",
+      "newRequest": "Submit another request",
+      "backHome": "Back to home"
+    },
+    "validation": {
+      "fullName": {
+        "required": "Full name is required.",
+        "min": "Name must be at least 2 characters.",
+        "max": "Name cannot exceed 100 characters."
+      },
+      "email": {
+        "required": "Email address is required.",
+        "invalid": "Please enter a valid email address."
+      },
+      "phone": {
+        "required": "Phone number is required.",
+        "min": "Phone number must be at least 8 characters.",
+        "max": "Phone number cannot exceed 20 characters.",
+        "invalidFormat": "Invalid phone format (e.g. +33 6 12 34 56 78).",
+        "invalidDigits": "Phone number must contain between 8 and 15 digits."
+      },
+      "portId": {
+        "invalid": "Please select a valid covered marina."
+      },
+      "boatLengthMeters": {
+        "required": "Vessel length is required.",
+        "notNumber": "Vessel length must be a number.",
+        "notFinite": "Vessel length must be a finite number.",
+        "min": "Minimum supported vessel length is 4 meters.",
+        "max": "Maximum supported vessel length is 60 meters."
+      },
+      "desiredFrequency": {
+        "invalid": "Please select a valid visit frequency."
+      },
+      "message": {
+        "max": "Message cannot exceed 1,000 characters."
+      },
+      "consentRgpd": {
+        "required": "Your consent to data processing is required."
+      }
+    }
+  },
+  "legal": {
+    "mentionsLegales": {
+      "metadata": {
+        "title": "Legal notice",
+        "description": "Legal notice for the PortVerif website."
+      },
+      "title": "Legal notice",
+      "subtitle": "Preparatory document — legal details to be completed prior to production launch.",
+      "section1": {
+        "title": "1. Website publisher",
+        "companyName": "Company / Trade name: PortVerif — {placeholder}",
+        "legalForm": "Legal form and share capital: {placeholder}",
+        "registration": "Company registration (SIRET / RCS): {placeholder}",
+        "address": "Registered office address: {placeholder}",
+        "director": "Publication director: {placeholder}",
+        "contact": "Contact email / phone: {placeholder}"
+      },
+      "section2": {
+        "title": "2. Hosting",
+        "body": "Planned hosting platform: Google Cloud / Firebase App Hosting (European Union region) — exact contractual details: {placeholder}."
+      },
+      "section3": {
+        "title": "3. Scope of services presented",
+        "body": "Visual boat checks performed by PortVerif result in timestamped photographic reports. They do not constitute a marine survey, in-depth technical diagnostics, or a statutory safety inspection."
+      }
+    },
+    "cgv": {
+      "metadata": {
+        "title": "Terms and Conditions of Sale",
+        "description": "PortVerif terms and conditions of sale and service delivery."
+      },
+      "title": "Terms and Conditions of Sale",
+      "subtitle": "Contractual draft to be reviewed and validated prior to commercial launch.",
+      "section1": {
+        "title": "1. Purpose and scope",
+        "body": "These terms govern the marina concierge and visual boat check services offered by PortVerif across agreed marinas on the French Riviera (Antibes to Nice). Full legal entity details and VAT number: {placeholder}."
+      },
+      "section2": {
+        "title": "2. Service limits and liability",
+        "body": "Pontoon and onboard visits cover strictly visible and accessible areas in accordance with the owner’s granted access permissions. They in no way replace a marine survey, mechanical servicing, or statutory inspection.",
+        "insurance": "Professional liability insurance: {placeholder}."
+      },
+      "section3": {
+        "title": "3. Quotes, pricing, and termination",
+        "body": "All services are subject to a prior quote accepted by the client. Pricing terms, invoicing schedule, notice periods, and right of withdrawal: {placeholder}."
+      }
+    },
+    "confidentialite": {
+      "metadata": {
+        "title": "Privacy Policy (GDPR)",
+        "description": "Personal data protection and GDPR compliance for PortVerif."
+      },
+      "title": "Privacy Policy (GDPR)",
+      "subtitle": "Information regarding the collection and protection of your personal data.",
+      "section1": {
+        "title": "1. Data controller",
+        "controller": "Data controller: PortVerif — {placeholder}.",
+        "contact": "Contact for exercising GDPR rights: {placeholder}."
+      },
+      "section2": {
+        "title": "2. Data collected and purposes",
+        "purpose": "Personal data entered in the quote form (name, email, phone, home marina, vessel length, preferred frequency, optional message) is collected solely to assess your request and prepare a service proposal.",
+        "security": "Form anti-spam protection is provided by Cloudflare Turnstile. Sensitive vessel access information (pontoon gate codes, exact berth location, keys) is never collected through the public quote form."
+      },
+      "section3": {
+        "title": "3. Retention and your rights",
+        "retention": "Exact retention period for quote requests: {placeholder}.",
+        "rights": "Under the GDPR, you have the right to access, rectify, erase, restrict, or object to the processing of your data by writing to: {placeholder}."
+      }
+    }
+  },
+  "notFound": {
+    "eyebrow": "404 Error",
+    "title": "Page not found",
+    "description": "The page you requested does not exist or has been moved. Browse our marina guides from Antibes to Nice or submit a quote request.",
+    "backHome": "Back to home",
+    "requestQuote": "Request a quote"
+  }
+}

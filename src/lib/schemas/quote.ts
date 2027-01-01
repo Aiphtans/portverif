@@ -65,6 +65,7 @@ export const quoteSchema = z.object({
   desiredFrequency: z.enum(QUOTE_FREQUENCIES, {
     error: 'Veuillez choisir une fréquence de visite valide.',
   }),
+  locale: z.enum(['fr', 'en']).default('fr'),
   message: z
     .string()
     .trim()
