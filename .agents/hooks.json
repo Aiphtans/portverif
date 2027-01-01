@@ -1,0 +1,17 @@
+{
+  "portverif-command-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/guard-commands.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

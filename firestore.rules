@@ -4,6 +4,26 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // =========================================================================
+    // MODÈLE DE DONNÉES SUPPOSÉ (Assumed Data Model)
+    // =========================================================================
+    //
+    // 1. ports/{portId} : Catalogue public SEO des ports (lecture publique, écriture admin).
+    // 2. users/{userId} : Profils propriétaires (PII strictement privée).
+    //    Champs : email (string, immuable), displayName (string 1..120),
+    //             phone (string 1..30), preferredChannel ('email'|'whatsapp'|'sms'),
+    //             locale ('fr'|'en'), createdAt (timestamp, immuable), updatedAt (timestamp).
+    // 3. boats/{boatId} : Fiches bateaux (lecture opérateur ou propriétaire vérifié, écriture admin).
+    //    - private_access/{secretDoc} : Codes ponton/clés/alarme (lecture opérateur, écriture admin).
+    // 4. inspections/{inspectionId} : Rapports d'inspection.
+    //    Champs requis : boatId, ownerId, portId, operatorId, type, status, overallStatus, createdAt, updatedAt.
+    //    Champs optionnels : checklist (map), photos (list <= 30), summary (string <= 5000),
+    //                        publishedAt (timestamp, requis si status == 'published').
+    //    - amendments/{amendmentId} : Correctifs post-publication append-only (création admin sur 'published').
+    //      Champs : authorId (== auth.uid), reason (string 1..200), note (string 1..2000), createdAt (timestamp).
+    // 5. quotes/{quoteId} : Demandes de devis (création serveur via Admin SDK, lecture/statut admin).
+    // 6. audit_logs/{logId} : Journal d'audit serveur (lecture admin, écriture client interdite).
+    //
+    // =========================================================================
     // FONCTIONS UTILITAIRES (RBAC via Custom Claims uniquement)
     // =========================================================================
 
@@ -16,11 +36,14 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && request.auth.token.role == 'admin';
+      return isVerifiedUser()
+        && ('role' in request.auth.token)
+        && request.auth.token.role == 'admin';
     }
 
     function isOperator() {
-      return isSignedIn()
+      return isVerifiedUser()
+        && ('role' in request.auth.token)
         && (request.auth.token.role == 'admin'
             || request.auth.token.role == 'operator');
     }
@@ -33,8 +56,152 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(allowedKeys);
     }
 
+    function hasRequiredKeys(requiredKeys) {
+      return request.resource.data.keys().hasAll(requiredKeys);
+    }
+
     function fieldUnchanged(field) {
-      return request.resource.data[field] == resource.data[field];
+      return (field in resource.data)
+        && (field in request.resource.data)
+        && request.resource.data[field] == resource.data[field];
+    }
+
+    function optionalFieldUnchanged(field) {
+      return (!(field in resource.data) && !(field in request.resource.data))
+        || ((field in resource.data)
+            && (field in request.resource.data)
+            && request.resource.data[field] == resource.data[field]);
+    }
+
+    // =========================================================================
+    // VALIDATEURS DE DOMAINE
+    // =========================================================================
+
+    function isValidUserProfile(data) {
+      return hasOnlyKeys(['email', 'displayName', 'phone', 'preferredChannel', 'locale', 'createdAt', 'updatedAt'])
+        && hasRequiredKeys(['email', 'displayName', 'phone', 'preferredChannel', 'locale', 'createdAt', 'updatedAt'])
+        && data.email is string
+        && data.email.size() > 0
+        && data.email.size() <= 320
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 120
+        && data.phone is string
+        && data.phone.size() > 0
+        && data.phone.size() <= 30
+        && data.preferredChannel in ['email', 'whatsapp', 'sms']
+        && data.locale in ['fr', 'en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasOnlyInspectionKeys() {
+      return hasOnlyKeys([
+        'boatId',
+        'ownerId',
+        'portId',
+        'operatorId',
+        'type',
+        'status',
+        'overallStatus',
+        'checklist',
+        'photos',
+        'summary',
+        'publishedAt',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidInspectionOptionalFields(data) {
+      return (!('checklist' in data) || (data.checklist is map && data.checklist.size() <= 100))
+        && (!('photos' in data) || (data.photos is list && data.photos.size() <= 30))
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 5000))
+        && (
+          (data.status == 'draft' && (!('publishedAt' in data) || data.publishedAt is timestamp))
+          || (data.status == 'published' && ('publishedAt' in data) && data.publishedAt is timestamp)
+        );
+    }
+
+    function isValidInspectionCreate(data) {
+      return hasOnlyInspectionKeys()
+        && hasRequiredKeys(['boatId', 'ownerId', 'portId', 'operatorId', 'type', 'status', 'overallStatus', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.boatId is string
+        && data.boatId.size() > 0
+        && data.boatId.size() <= 128
+        && data.boatId.matches('^[^/]+$')
+        && data.portId is string
+        && data.portId.size() > 0
+        && data.portId.size() <= 128
+        && data.operatorId == request.auth.uid
+        && exists(/databases/$(database)/documents/boats/$(data.boatId))
+        && get(/databases/$(database)/documents/boats/$(data.boatId)).data.ownerId == data.ownerId
+        && data.type in ['routine', 'bms_pre', 'bms_post', 'adhoc']
+        && data.status in ['draft', 'published']
+        && data.overallStatus in ['ok', 'watch', 'urgent']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isValidInspectionOptionalFields(data);
+    }
+
+    function isValidInspectionDraftUpdate() {
+      return isOperator()
+        && ('operatorId' in resource.data)
+        && (resource.data.operatorId == request.auth.uid || isAdmin())
+        && resource.data.status == 'draft'
+        && request.resource.data.status in ['draft', 'published']
+        && hasOnlyInspectionKeys()
+        && fieldUnchanged('ownerId')
+        && fieldUnchanged('boatId')
+        && fieldUnchanged('operatorId')
+        && fieldUnchanged('portId')
+        && fieldUnchanged('type')
+        && fieldUnchanged('createdAt')
+        && request.resource.data.overallStatus in ['ok', 'watch', 'urgent']
+        && request.resource.data.updatedAt is timestamp
+        && isValidInspectionOptionalFields(request.resource.data);
+    }
+
+    function isValidInspectionArchiveUpdate() {
+      return isAdmin()
+        && resource.data.status == 'published'
+        && request.resource.data.status == 'archived'
+        && hasOnlyInspectionKeys()
+        && fieldUnchanged('ownerId')
+        && fieldUnchanged('boatId')
+        && fieldUnchanged('portId')
+        && fieldUnchanged('operatorId')
+        && fieldUnchanged('type')
+        && fieldUnchanged('overallStatus')
+        && fieldUnchanged('publishedAt')
+        && fieldUnchanged('createdAt')
+        && optionalFieldUnchanged('checklist')
+        && optionalFieldUnchanged('photos')
+        && optionalFieldUnchanged('summary')
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function isValidAmendmentCreate(inspectionId) {
+      return hasOnlyKeys(['authorId', 'reason', 'note', 'createdAt'])
+        && hasRequiredKeys(['authorId', 'reason', 'note', 'createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 200
+        && request.resource.data.note is string
+        && request.resource.data.note.size() > 0
+        && request.resource.data.note.size() <= 2000
+        && request.resource.data.createdAt is timestamp
+        && exists(/databases/$(database)/documents/inspections/$(inspectionId))
+        && get(/databases/$(database)/documents/inspections/$(inspectionId)).data.status == 'published';
+    }
+
+    function isValidQuoteUpdate() {
+      return ('status' in request.resource.data)
+        && request.resource.data.status in ['new', 'contacted', 'quoted', 'accepted', 'declined', 'archived'];
     }
 
     // =========================================================================
@@ -55,17 +222,16 @@ service cloud.firestore {
       // La suppression passe exclusivement par une fonction serveur (purge RGPD).
       allow create: if isAdmin() || (
         isOwner(userId)
-        && hasOnlyKeys(['email', 'displayName', 'phone', 'preferredChannel', 'locale', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(request.resource.data)
+        && ('email' in request.auth.token)
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.preferredChannel in ['email', 'whatsapp', 'sms']
       );
 
       allow update: if isAdmin() || (
         isOwner(userId)
-        && hasOnlyKeys(['email', 'displayName', 'phone', 'preferredChannel', 'locale', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(request.resource.data)
         && fieldUnchanged('email')
         && fieldUnchanged('createdAt')
-        && request.resource.data.preferredChannel in ['email', 'whatsapp', 'sms']
       );
 
       allow delete: if false;
@@ -98,38 +264,14 @@ service cloud.firestore {
             && resource.data.ownerId == request.auth.uid
             && resource.data.status == 'published');
 
-      // Création réservée aux opérateurs/admins avec validation minimale de structure
-      allow create: if isOperator()
-        && request.resource.data.ownerId is string
-        && request.resource.data.boatId is string
-        && request.resource.data.portId is string
-        && request.resource.data.operatorId == request.auth.uid
-        && request.resource.data.type in ['routine', 'bms_pre', 'bms_post', 'adhoc']
-        && request.resource.data.status in ['draft', 'published']
-        && request.resource.data.overallStatus in ['ok', 'watch', 'urgent'];
+      // Création réservée aux opérateurs/admins vérifiés avec validation stricte
+      allow create: if isOperator() && isValidInspectionCreate(request.resource.data);
 
       // Modification :
-      // - Un brouillon peut être complété ou publié par un opérateur (sans changer boatId/ownerId).
+      // - Un brouillon peut être complété ou publié par son opérateur ou un admin.
       // - Une inspection publiée est IMMUABLE pour préserver sa valeur probante.
       //   Seul l'admin peut la passer en 'archived'.
-      allow update: if (
-        isOperator()
-        && resource.data.status == 'draft'
-        && request.resource.data.status in ['draft', 'published']
-        && fieldUnchanged('ownerId')
-        && fieldUnchanged('boatId')
-        && fieldUnchanged('createdAt')
-        && request.resource.data.overallStatus in ['ok', 'watch', 'urgent']
-      ) || (
-        isAdmin()
-        && resource.data.status == 'published'
-        && request.resource.data.status == 'archived'
-        && fieldUnchanged('ownerId')
-        && fieldUnchanged('boatId')
-        && fieldUnchanged('checklist')
-        && fieldUnchanged('photos')
-        && fieldUnchanged('publishedAt')
-      );
+      allow update: if isValidInspectionDraftUpdate() || isValidInspectionArchiveUpdate();
 
       // Suppression définitive interdite côté client (purge RGPD via Admin SDK uniquement)
       allow delete: if false;
@@ -138,13 +280,11 @@ service cloud.firestore {
       match /amendments/{amendmentId} {
         allow read: if isOperator()
           || (isVerifiedUser()
+              && exists(/databases/$(database)/documents/inspections/$(inspectionId))
               && get(/databases/$(database)/documents/inspections/$(inspectionId)).data.ownerId == request.auth.uid
               && get(/databases/$(database)/documents/inspections/$(inspectionId)).data.status == 'published');
 
-        allow create: if isAdmin()
-          && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.reason is string
-          && request.resource.data.note is string;
+        allow create: if isAdmin() && isValidAmendmentCreate(inspectionId);
 
         allow update, delete: if false;
       }
@@ -154,7 +294,8 @@ service cloud.firestore {
     // 5. QUOTES (Demandes de devis — création 100 % via /api/quotes + Admin SDK)
     // =========================================================================
     match /quotes/{quoteId} {
-      allow read, update: if isAdmin();
+      allow read: if isAdmin();
+      allow update: if isAdmin() && isValidQuoteUpdate();
       allow create, delete: if false;
     }
 

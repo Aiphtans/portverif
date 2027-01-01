@@ -119,7 +119,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
           <div className="mt-7 flex flex-wrap gap-4">
             <Link
               href={`/devis?port=${port.slug}`}
-              className="inline-flex items-center justify-center rounded-lg bg-riviera-blue px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
+              className="inline-flex items-center justify-center rounded-lg bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
             >
               Demander un devis à {port.name}
             </Link>
@@ -198,12 +198,16 @@ export default async function PortDetailPage({ params }: PortPageProps) {
           <p className="mt-1 text-sm text-slate-600">
             Consultez nos fiches dédiées sur le secteur Antibes – Nice :
           </p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div
+            className={`mt-4 grid gap-4 ${
+              neighbors.length >= 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'
+            }`}
+          >
             {neighbors.map((neighbor) => (
               <Link
                 key={neighbor.slug}
                 href={`/ports/${neighbor.slug}`}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-pearl-grey p-4 transition-colors hover:border-riviera-blue"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-pearl-grey p-4 transition-colors hover:border-riviera-blue-accessible"
               >
                 <div>
                   <p className="text-sm font-bold text-ocean-navy">{neighbor.name}</p>
@@ -211,7 +215,9 @@ export default async function PortDetailPage({ params }: PortPageProps) {
                     {neighbor.postalCode} {neighbor.city}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-riviera-blue">Découvrir →</span>
+                <span className="text-sm font-semibold text-riviera-blue-accessible">
+                  Découvrir →
+                </span>
               </Link>
             ))}
           </div>

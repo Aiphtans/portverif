@@ -1,6 +1,7 @@
 export interface RateLimitOptions {
   readonly limit?: number;
   readonly windowMs?: number;
+  readonly maxKeys?: number;
 }
 
 export interface RateLimitResult {
@@ -11,10 +12,11 @@ export interface RateLimitResult {
 
 const DEFAULT_LIMIT = 5;
 const DEFAULT_WINDOW_MS = 10 * 60 * 1000;
-const MAX_TRACKED_KEYS = 5000;
+export const DEFAULT_MAX_TRACKED_KEYS = 5000;
 
 /**
- * Limitation de débit défensive en mémoire par processus (fenêtre glissante).
+ * Limitation de débit défensive en mémoire par processus (fenêtre glissante)
+ * avec éviction LRU bornée à `maxKeys`.
  * Limite connue : en déploiement multi-instances (Cloud Run / Firebase App Hosting
  * auto-scalé), ce compteur n'est pas partagé entre instances ; un store distribué
  * (Upstash Redis ou Google Cloud Armor) sera requis lors de la montée en charge.
@@ -32,20 +34,40 @@ function pruneExpiredKeys(now: number, windowMs: number): void {
   }
 }
 
+function evictOldestIfNeeded(key: string, maxKeys: number): void {
+  if (requestTimestampsByKey.has(key)) {
+    return;
+  }
+  while (requestTimestampsByKey.size >= maxKeys) {
+    const oldestKey = requestTimestampsByKey.keys().next().value;
+    if (oldestKey === undefined) {
+      break;
+    }
+    requestTimestampsByKey.delete(oldestKey);
+  }
+}
+
 export function checkRateLimit(
   key: string,
   options: RateLimitOptions = {},
 ): RateLimitResult {
   const limit = options.limit ?? DEFAULT_LIMIT;
   const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
+  const maxKeys = Math.max(1, options.maxKeys ?? DEFAULT_MAX_TRACKED_KEYS);
   const now = Date.now();
 
-  if (requestTimestampsByKey.size >= MAX_TRACKED_KEYS) {
+  if (requestTimestampsByKey.size >= maxKeys && !requestTimestampsByKey.has(key)) {
     pruneExpiredKeys(now, windowMs);
+    evictOldestIfNeeded(key, maxKeys);
   }
 
   const existing = requestTimestampsByKey.get(key) ?? [];
   const activeTimestamps = existing.filter((ts) => now - ts < windowMs);
+
+  // Rafraîchit l'ordre d'insertion pour une éviction LRU O(1)
+  if (requestTimestampsByKey.has(key)) {
+    requestTimestampsByKey.delete(key);
+  }
 
   if (activeTimestamps.length >= limit) {
     const oldest = activeTimestamps[0] ?? now;
@@ -67,6 +89,10 @@ export function checkRateLimit(
     remaining: Math.max(0, limit - activeTimestamps.length),
     retryAfterSeconds: 0,
   };
+}
+
+export function getRateLimitTrackedKeyCount(): number {
+  return requestTimestampsByKey.size;
 }
 
 export function resetRateLimitStore(): void {

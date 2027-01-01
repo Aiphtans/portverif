@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { quoteSchema, quoteServerSchema } from '@/lib/schemas/quote';
-import { resetRateLimitStore } from '@/lib/security/rate-limit';
+import { checkRateLimit, getRateLimitTrackedKeyCount, resetRateLimitStore } from '@/lib/security/rate-limit';
 
 const { mockAdd, mockCollection, mockGetAdminDb, mockServerTimestamp } = vi.hoisted(() => {
   const add = vi.fn();
@@ -116,6 +116,18 @@ describe('Schéma Zod de devis (quoteSchema & quoteServerSchema)', () => {
     ).toBe(false);
     expect(
       quoteServerSchema.safeParse({ ...VALID_QUOTE_INPUT, turnstileToken: '' }).success,
+    ).toBe(false);
+  });
+
+  it('rejette les types non scalaires sur boatLengthMeters ([12.5]) et les sauts de ligne dans phone', () => {
+    expect(
+      quoteSchema.safeParse({ ...VALID_QUOTE_INPUT, boatLengthMeters: [12.5] }).success,
+    ).toBe(false);
+    expect(
+      quoteSchema.safeParse({ ...VALID_QUOTE_INPUT, boatLengthMeters: true }).success,
+    ).toBe(false);
+    expect(
+      quoteSchema.safeParse({ ...VALID_QUOTE_INPUT, phone: '+33612\n345678' }).success,
     ).toBe(false);
   });
 });
@@ -302,5 +314,83 @@ describe('Route POST /api/quotes', () => {
     );
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
+  });
+
+  it('extrait l’IP la plus à droite de x-forwarded-for (anti-spoofing) et priorise cf-connecting-ip', async () => {
+    const mockFetch = vi.fn().mockImplementation(async () =>
+      new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    // 5 requêtes avec IP gauche spoofée différente mais IP droite proxy identique
+    for (let i = 0; i < 5; i += 1) {
+      const res = await POST(
+        makeJsonRequest(
+          { ...VALID_QUOTE_INPUT, turnstileToken: `tok-${i}` },
+          { ip: `10.0.0.${i}, 198.51.100.99` },
+        ),
+      );
+      expect(res.status).toBe(201);
+    }
+
+    const spoofingBlocked = await POST(
+      makeJsonRequest(
+        { ...VALID_QUOTE_INPUT, turnstileToken: 'tok-spoof' },
+        { ip: '10.0.0.250, 198.51.100.99' },
+      ),
+    );
+    expect(spoofingBlocked.status).toBe(429);
+
+    const cfReq = new Request('http://localhost:3000/api/quotes', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'cf-connecting-ip': '203.0.113.55',
+        'x-forwarded-for': '198.51.100.99',
+      },
+      body: JSON.stringify({ ...VALID_QUOTE_INPUT, turnstileToken: 'tok-cf' }),
+    });
+    const cfRes = await POST(cfReq);
+    expect(cfRes.status).toBe(201);
+    const [, verifyInit] = mockFetch.mock.calls[mockFetch.mock.calls.length - 1] as [
+      string,
+      RequestInit,
+    ];
+    expect(String(verifyInit.body)).toContain('remoteip=203.0.113.55');
+  });
+
+  it('rejette un flux > 16 Ko même sans en-tête Content-Length (413)', async () => {
+    const chunk = new TextEncoder().encode('x'.repeat(17 * 1024));
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+    const req = new Request('http://localhost:3000/api/quotes', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.88',
+      },
+      body: stream,
+      // @ts-expect-error duplex est requis par Node fetch/Request pour ReadableStream
+      duplex: 'half',
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(413);
+    expect(mockAdd).not.toHaveBeenCalled();
+  });
+
+  it('borne la taille mémoire du rate-limiter par éviction quand maxKeys est atteint', () => {
+    resetRateLimitStore();
+    for (let i = 0; i < 15; i += 1) {
+      checkRateLimit(`ip-${i}`, { limit: 5, windowMs: 60_000, maxKeys: 10 });
+    }
+    expect(getRateLimitTrackedKeyCount()).toBe(10);
   });
 });

@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/components/public/JsonLd';
 import { ALL_PORTS } from '@/data/ports';
-import { PLACEHOLDER_TO_COMPLETE, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Conciergerie & vérification technique nautique entre Antibes et Nice',
   description:
     'Surveillance visuelle au port, rondes pré/post-BMS et comptes rendus photographiques horodatés entre Port Vauban (Antibes) et Port Lympia (Nice).',
+  alternates: {
+    canonical: '/',
+  },
 };
 
 const SAMPLE_CHECKLIST = [
@@ -90,10 +93,8 @@ export default function HomePage() {
     url: SITE_URL,
     description:
       'Conciergerie et vérification visuelle nautique entre Antibes et Nice : comptes rendus horodatés et suivi post-BMS.',
-    telephone: PLACEHOLDER_TO_COMPLETE,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: PLACEHOLDER_TO_COMPLETE,
       addressLocality: 'Saint-Laurent-du-Var',
       postalCode: '06700',
       addressCountry: 'FR',
@@ -128,7 +129,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href="/devis"
-              className="inline-flex items-center justify-center rounded-lg bg-riviera-blue px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
+              className="inline-flex items-center justify-center rounded-lg bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
             >
               Demander un devis
             </Link>
@@ -160,7 +161,7 @@ export default function HomePage() {
               className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
             >
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-riviera-blue">
+                <p className="text-xs font-semibold uppercase tracking-wide text-riviera-blue-accessible">
                   {port.postalCode} {port.city}
                 </p>
                 <h3 className="mt-1.5 text-lg font-bold text-ocean-navy">{port.name}</h3>
@@ -169,7 +170,7 @@ export default function HomePage() {
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
                 <Link
                   href={`/ports/${port.slug}`}
-                  className="text-sm font-semibold text-ocean-navy hover:text-riviera-blue"
+                  className="text-sm font-semibold text-ocean-navy hover:text-riviera-blue-accessible"
                 >
                   Fiche port →
                 </Link>
@@ -189,7 +190,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-riviera-blue">
+              <p className="text-xs font-semibold uppercase tracking-wider text-riviera-blue-accessible">
                 Exemple de livrable (données fictives d’illustration)
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-ocean-navy sm:text-3xl">

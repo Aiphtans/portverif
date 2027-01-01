@@ -43,11 +43,35 @@ const getAdminDb = () =>
       role: 'admin',
     })
     .firestore();
+const getAdminUnverifiedDb = () =>
+  testEnv
+    .authenticatedContext('admin-unverified', {
+      email: 'admin@portverif.fr',
+      email_verified: false,
+      role: 'admin',
+    })
+    .firestore();
 const getOperatorDb = () =>
   testEnv
     .authenticatedContext('op-1', {
       email: 'operateur@portverif.fr',
       email_verified: true,
+      role: 'operator',
+    })
+    .firestore();
+const getOperator2Db = () =>
+  testEnv
+    .authenticatedContext('op-2', {
+      email: 'operateur2@portverif.fr',
+      email_verified: true,
+      role: 'operator',
+    })
+    .firestore();
+const getOperatorUnverifiedDb = () =>
+  testEnv
+    .authenticatedContext('op-unverified', {
+      email: 'operateur@portverif.fr',
+      email_verified: false,
       role: 'operator',
     })
     .firestore();
@@ -107,6 +131,20 @@ async function seedFixtures(): Promise<void> {
       portId: 'port-vauban-antibes',
       berthZone: 'Quai Sud',
       planTier: 'serenite_2x_mois',
+      active: true,
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+
+    await setDoc(doc(db, 'boats/boat-2'), {
+      ownerId: 'owner-2',
+      name: 'Mistral',
+      model: 'Beneteau Flyer 8',
+      boatType: 'motorboat',
+      lengthMeters: 8.1,
+      portId: 'port-lympia-nice',
+      berthZone: 'Quai Nord',
+      planTier: 'mensuel',
       active: true,
       createdAt: NOW,
       updatedAt: NOW,
@@ -261,6 +299,21 @@ describe('2. Users (profils et anti-élévation de privilège)', () => {
     );
     await assertFails(deleteDoc(doc(getAdminDb(), 'users/owner-1')));
   });
+
+  it('rejette un locale invalide ou un displayName vide dans users/{uid}', async () => {
+    await assertFails(
+      updateDoc(doc(getOwner1Db(), 'users/owner-1'), {
+        locale: 'de',
+        updatedAt: NOW,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(getOwner1Db(), 'users/owner-1'), {
+        displayName: '',
+        updatedAt: NOW,
+      }),
+    );
+  });
 });
 
 describe('3. Boats & secrets physiques (private_access)', () => {
@@ -323,12 +376,79 @@ describe('4. Inspections (visibilité, immutabilité et correctifs)', () => {
       }),
     );
     await assertFails(setDoc(doc(getOwner1Db(), 'inspections/insp-client'), validPayload));
+
+    // Vérifications relationnelles boatId <-> ownerId
+    await assertFails(
+      setDoc(doc(getOperatorDb(), 'inspections/insp-missing-boat'), {
+        ...validPayload,
+        boatId: 'boat-inexistant',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getOperatorDb(), 'inspections/insp-mismatch-owner'), {
+        ...validPayload,
+        boatId: 'boat-2',
+        ownerId: 'owner-1',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getOperatorDb(), 'inspections/insp-pub-no-date'), {
+        ...validPayload,
+        status: 'published',
+      }),
+    );
+    await assertSucceeds(
+      setDoc(doc(getOperatorDb(), 'inspections/insp-pub-valid'), {
+        ...validPayload,
+        status: 'published',
+        publishedAt: NOW,
+      }),
+    );
   });
 
   it('autorise la publication d’un brouillon par l’opérateur sans altérer ownerId/boatId', async () => {
     await assertFails(
       updateDoc(doc(getOperatorDb(), 'inspections/insp-draft'), {
         ownerId: 'owner-2',
+      }),
+    );
+    // Un second opérateur ne peut pas modifier le brouillon d'un collègue ni réécrire operatorId/portId/type
+    await assertFails(
+      updateDoc(doc(getOperator2Db(), 'inspections/insp-draft'), {
+        summary: 'Détournement op-2',
+        updatedAt: NOW,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(getOperatorDb(), 'inspections/insp-draft'), {
+        operatorId: 'op-2',
+        updatedAt: NOW,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(getOperatorDb(), 'inspections/insp-draft'), {
+        portId: 'port-lympia-nice',
+        updatedAt: NOW,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(getOperatorDb(), 'inspections/insp-draft'), {
+        type: 'adhoc',
+        updatedAt: NOW,
+      }),
+    );
+    // Refus de publier un brouillon sans publishedAt
+    await assertFails(
+      updateDoc(doc(getOperatorDb(), 'inspections/insp-draft'), {
+        status: 'published',
+        updatedAt: NOW,
+      }),
+    );
+    // Un admin vérifié peut compléter un brouillon
+    await assertSucceeds(
+      updateDoc(doc(getAdminDb(), 'inspections/insp-draft'), {
+        summary: 'Relecture admin OK',
+        updatedAt: NOW,
       }),
     );
     await assertSucceeds(
@@ -349,6 +469,20 @@ describe('4. Inspections (visibilité, immutabilité et correctifs)', () => {
     await assertFails(
       updateDoc(doc(getAdminDb(), 'inspections/insp-published'), {
         summary: 'Altération admin interdite',
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(getAdminDb(), 'inspections/insp-published'), {
+        status: 'archived',
+        summary: 'Altération cachée pendant archivage',
+        updatedAt: NOW,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(getAdminDb(), 'inspections/insp-published'), {
+        status: 'archived',
+        overallStatus: 'urgent',
+        updatedAt: NOW,
       }),
     );
     await assertFails(
@@ -381,6 +515,14 @@ describe('4. Inspections (visibilité, immutabilité et correctifs)', () => {
         createdAt: NOW,
       }),
     );
+    await assertFails(
+      setDoc(doc(getAdminDb(), 'inspections/insp-draft/amendments/amend-on-draft'), {
+        authorId: 'admin-1',
+        reason: 'Brouillon',
+        note: 'Interdit tant que non publié',
+        createdAt: NOW,
+      }),
+    );
     await assertSucceeds(
       setDoc(doc(getAdminDb(), 'inspections/insp-published/amendments/amend-2'), {
         authorId: 'admin-1',
@@ -408,7 +550,21 @@ describe('5. Quotes, Audit Logs et verrou global', () => {
     await assertFails(getDoc(doc(getOperatorDb(), 'quotes/quote-1')));
     await assertSucceeds(getDoc(doc(getAdminDb(), 'quotes/quote-1')));
     await assertSucceeds(updateDoc(doc(getAdminDb(), 'quotes/quote-1'), { status: 'contacted' }));
+    await assertFails(updateDoc(doc(getAdminDb(), 'quotes/quote-1'), { status: 'hacked' }));
     await assertFails(deleteDoc(doc(getAdminDb(), 'quotes/quote-1')));
+  });
+
+  it('exige email_verified: true même pour les rôles admin et operator', async () => {
+    await assertFails(
+      setDoc(doc(getAdminUnverifiedDb(), 'ports/port-test'), {
+        slug: 'port-test',
+        name: 'Port Test',
+        active: true,
+      }),
+    );
+    await assertFails(
+      getDoc(doc(getOperatorUnverifiedDb(), 'boats/boat-1/private_access/secrets')),
+    );
   });
 
   it('réserve la lecture de audit_logs à l’admin et interdit toute écriture client', async () => {

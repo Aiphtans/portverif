@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: 'Tarifs et formules indicatives',
   description:
     'Présentation des trois formules indicatives PortVerif (Mensuelle, Bimensuelle Sérénité, Ponctuelle / Alerte BMS) entre Antibes et Nice.',
+  alternates: {
+    canonical: '/tarifs',
+  },
 };
 
 const PLANS = [
@@ -79,21 +82,25 @@ export default function TarifsPage() {
           <article
             key={plan.id}
             className={`flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-sm ${
-              plan.highlighted ? 'border-riviera-blue ring-1 ring-riviera-blue' : 'border-slate-200'
+              plan.highlighted
+                ? 'border-riviera-blue-accessible ring-1 ring-riviera-blue-accessible'
+                : 'border-slate-200'
             }`}
           >
             <div>
               <span
                 className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                   plan.highlighted
-                    ? 'bg-riviera-blue text-white'
+                    ? 'bg-riviera-blue-accessible text-white'
                     : 'bg-pearl-grey text-ocean-navy'
                 }`}
               >
                 {plan.badge}
               </span>
               <h2 className="mt-4 text-xl font-bold text-ocean-navy">{plan.title}</h2>
-              <p className="mt-1 text-sm font-medium text-riviera-blue">{plan.frequency}</p>
+              <p className="mt-1 text-sm font-medium text-riviera-blue-accessible">
+                {plan.frequency}
+              </p>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{plan.description}</p>
 
               <div className="mt-5 rounded-lg border border-slate-200 bg-pearl-grey px-3.5 py-2.5 text-xs font-semibold text-ocean-navy">
@@ -116,9 +123,9 @@ export default function TarifsPage() {
             <div className="mt-8 border-t border-slate-100 pt-5">
               <Link
                 href={`/devis?formule=${plan.id}`}
-                className={`inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
                   plan.highlighted
-                    ? 'bg-ocean-navy text-white hover:bg-riviera-blue'
+                    ? 'bg-ocean-navy text-white hover:bg-riviera-blue-accessible'
                     : 'bg-pearl-grey text-ocean-navy hover:bg-ocean-navy hover:text-white'
                 }`}
               >

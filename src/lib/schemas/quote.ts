@@ -17,7 +17,7 @@ export const QUOTE_FREQUENCY_LABELS: Readonly<Record<QuoteFrequencyValue, string
   ponctuel_bms: 'Ponctuelle / Alerte BMS',
 };
 
-const PHONE_REGEX = /^\+?[0-9][0-9\s.-]{6,18}[0-9]$/;
+const PHONE_REGEX = /^\+?[0-9][0-9 .-]{6,18}[0-9]$/;
 
 export const quoteSchema = z.object({
   fullName: z
@@ -46,11 +46,22 @@ export const quoteSchema = z.object({
   portId: z.enum(CANONICAL_PORT_SLUGS, {
     error: 'Veuillez sélectionner un port couvert valide.',
   }),
-  boatLengthMeters: z.coerce
-    .number({ error: 'La longueur du navire doit être un nombre.' })
-    .finite('La longueur du navire doit être un nombre fini.')
-    .min(4, 'La longueur minimale prise en charge est de 4 mètres.')
-    .max(60, 'La longueur maximale prise en charge est de 60 mètres.'),
+  boatLengthMeters: z
+    .union(
+      [
+        z.number({ error: 'La longueur du navire doit être un nombre.' }),
+        z.string().trim().min(1, 'La longueur du navire est requise.'),
+      ],
+      { error: 'La longueur du navire doit être un nombre.' },
+    )
+    .transform((value) => (typeof value === 'number' ? value : Number(value)))
+    .pipe(
+      z
+        .number({ error: 'La longueur du navire doit être un nombre.' })
+        .finite('La longueur du navire doit être un nombre fini.')
+        .min(4, 'La longueur minimale prise en charge est de 4 mètres.')
+        .max(60, 'La longueur maximale prise en charge est de 60 mètres.'),
+    ),
   desiredFrequency: z.enum(QUOTE_FREQUENCIES, {
     error: 'Veuillez choisir une fréquence de visite valide.',
   }),

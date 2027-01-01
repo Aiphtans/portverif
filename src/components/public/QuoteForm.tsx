@@ -194,7 +194,7 @@ export function QuoteForm() {
           <button
             type="button"
             onClick={resetForm}
-            className="rounded-lg bg-ocean-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue"
+            className="rounded-lg bg-ocean-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible"
           >
             Envoyer une autre demande
           </button>
@@ -239,7 +239,7 @@ export function QuoteForm() {
             onChange={(e) => setFullName(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'fullName'))}
             aria-describedby={getFirstError(fieldErrors, 'fullName') ? 'err-fullName' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue focus:outline-none focus:ring-2 focus:ring-riviera-blue/20"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
             placeholder="Jean Dupont"
           />
           {getFirstError(fieldErrors, 'fullName') ? (
@@ -263,7 +263,7 @@ export function QuoteForm() {
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'email'))}
             aria-describedby={getFirstError(fieldErrors, 'email') ? 'err-email' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue focus:outline-none focus:ring-2 focus:ring-riviera-blue/20"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
             placeholder="proprietaire@exemple.fr"
           />
           {getFirstError(fieldErrors, 'email') ? (
@@ -287,7 +287,7 @@ export function QuoteForm() {
             onChange={(e) => setPhone(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'phone'))}
             aria-describedby={getFirstError(fieldErrors, 'phone') ? 'err-phone' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue focus:outline-none focus:ring-2 focus:ring-riviera-blue/20"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
             placeholder="+33 6 12 34 56 78"
           />
           {getFirstError(fieldErrors, 'phone') ? (
@@ -309,7 +309,7 @@ export function QuoteForm() {
             onChange={(e) => setPortId(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'portId'))}
             aria-describedby={getFirstError(fieldErrors, 'portId') ? 'err-portId' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue focus:outline-none focus:ring-2 focus:ring-riviera-blue/20"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
           >
             <option value="">Sélectionner un port...</option>
             {ALL_PORTS.map((port) => (
@@ -347,7 +347,7 @@ export function QuoteForm() {
             aria-describedby={
               getFirstError(fieldErrors, 'boatLengthMeters') ? 'err-boatLengthMeters' : undefined
             }
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue focus:outline-none focus:ring-2 focus:ring-riviera-blue/20"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
             placeholder="10.5"
           />
           {getFirstError(fieldErrors, 'boatLengthMeters') ? (
@@ -374,7 +374,7 @@ export function QuoteForm() {
             aria-describedby={
               getFirstError(fieldErrors, 'desiredFrequency') ? 'err-desiredFrequency' : undefined
             }
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue focus:outline-none focus:ring-2 focus:ring-riviera-blue/20"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
           >
             <option value="">Choisir une fréquence...</option>
             {QUOTE_FREQUENCIES.map((freq) => (
@@ -452,7 +452,7 @@ export function QuoteForm() {
             répondre à ma demande de devis, conformément à la{' '}
             <Link
               href="/legal/confidentialite"
-              className="font-semibold text-riviera-blue underline hover:text-ocean-navy"
+              className="font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy"
             >
               politique de confidentialité
             </Link>
@@ -481,7 +481,7 @@ export function QuoteForm() {
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-ocean-navy px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-ocean-navy px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === 'submitting' ? 'Envoi en cours...' : 'Envoyer la demande de devis'}
         </button>

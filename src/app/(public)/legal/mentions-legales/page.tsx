@@ -4,6 +4,9 @@ import { PLACEHOLDER_TO_COMPLETE } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Mentions légales',
   description: 'Mentions légales du site PortVerif.',
+  alternates: {
+    canonical: '/legal/mentions-legales',
+  },
 };
 
 export default function MentionsLegalesPage() {

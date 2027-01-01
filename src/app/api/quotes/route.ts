@@ -19,18 +19,34 @@ interface TurnstileVerifyResponse {
   readonly 'error-codes'?: readonly string[];
 }
 
+/**
+ * Extrait l'adresse IP la plus fiable côté serveur :
+ * - En production derrière Cloudflare / proxy de bordure, `cf-connecting-ip` ou
+ *   `x-real-ip` est injecté par le proxy.
+ * - Pour `x-forwarded-for`, l'entrée la plus à droite est ajoutée par le dernier
+ *   proxy de confiance, évitant le spoofing de l'entrée la plus à gauche.
+ */
 function extractClientIp(request: Request): string {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(',')[0]?.trim();
-    if (firstIp) {
-      return firstIp;
-    }
+  const cfIp = request.headers.get('cf-connecting-ip')?.trim();
+  if (cfIp) {
+    return cfIp;
   }
 
   const realIp = request.headers.get('x-real-ip')?.trim();
   if (realIp) {
     return realIp;
+  }
+
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    const parts = forwardedFor
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+    const rightmostIp = parts[parts.length - 1];
+    if (rightmostIp) {
+      return rightmostIp;
+    }
   }
 
   return 'unknown';
@@ -42,6 +58,56 @@ function isJsonContentType(contentType: string | null): boolean {
   }
   const mimeType = contentType.split(';')[0]?.trim().toLowerCase();
   return mimeType === 'application/json';
+}
+
+async function readTextWithLimit(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; status: 400 | 413 }> {
+  if (!request.body) {
+    try {
+      const text = await request.text();
+      if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+        return { ok: false, status: 413 };
+      }
+      return { ok: true, text };
+    } catch {
+      return { ok: false, status: 400 };
+    }
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      if (!value) {
+        continue;
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { ok: false, status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400 };
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return { ok: true, text: new TextDecoder('utf-8').decode(combined) };
 }
 
 async function verifyTurnstileToken(
@@ -114,20 +180,17 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
   }
 
-  let rawBody: string;
-  try {
-    rawBody = await request.text();
-  } catch {
+  const readResult = await readTextWithLimit(request, MAX_BODY_BYTES);
+  if (!readResult.ok) {
+    if (readResult.status === 413) {
+      return NextResponse.json(
+        { ok: false, error: 'Corps de requête trop volumineux (max 16 Ko).' },
+        { status: 413 },
+      );
+    }
     return NextResponse.json(
       { ok: false, error: 'Impossible de lire le corps de la requête.' },
       { status: 400 },
-    );
-  }
-
-  if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
-    return NextResponse.json(
-      { ok: false, error: 'Corps de requête trop volumineux (max 16 Ko).' },
-      { status: 413 },
     );
   }
 
@@ -154,7 +217,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   let parsedJson: unknown;
   try {
-    parsedJson = JSON.parse(rawBody);
+    parsedJson = JSON.parse(readResult.text);
   } catch {
     return NextResponse.json(
       { ok: false, error: 'Corps JSON invalide.' },

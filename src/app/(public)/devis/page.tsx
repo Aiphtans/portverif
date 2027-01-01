@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: 'Demander un devis',
   description:
     'Demandez un devis personnalisé pour la surveillance visuelle et la conciergerie de votre bateau entre Antibes et Nice.',
+  alternates: {
+    canonical: '/devis',
+  },
 };
 
 function QuoteFormFallback() {
@@ -20,7 +23,7 @@ export default function DevisPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-riviera-blue">
+        <p className="text-xs font-semibold uppercase tracking-wider text-riviera-blue-accessible">
           Devis personnalisé
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-ocean-navy sm:text-4xl">

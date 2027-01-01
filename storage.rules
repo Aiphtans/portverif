@@ -7,32 +7,37 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function isAdmin() {
-      return isSignedIn() && request.auth.token.role == 'admin';
+      return isVerifiedUser() && request.auth.token.role == 'admin';
     }
 
     function isOperator() {
-      return isSignedIn()
+      return isVerifiedUser()
         && (request.auth.token.role == 'admin'
             || request.auth.token.role == 'operator');
     }
 
     function isVerifiedOwner(ownerId) {
-      return isSignedIn()
-        && request.auth.token.email_verified == true
-        && request.auth.uid == ownerId;
+      return isVerifiedUser() && request.auth.uid == ownerId;
     }
 
     // Photos d'inspection : lectures limitées au propriétaire du bateau et aux opérateurs
     match /inspections/{ownerId}/{boatId}/{inspectionId}/{fileName} {
       allow read: if isOperator() || isVerifiedOwner(ownerId);
 
-      // Upload limité aux opérateurs, format image strict et taille max 5 Mo
-      allow create, update: if isOperator()
+      // Création limitée aux opérateurs (sans écrasement d'une preuve déjà déposée)
+      allow create: if isOperator()
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|webp|png)');
 
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin()
+        && (request.method == 'delete'
+            || (request.resource.size <= 5 * 1024 * 1024
+                && request.resource.contentType.matches('image/(jpeg|webp|png)')));
     }
 
     // Visuels publics de la vitrine (photos des ports, illustrations non sensibles)

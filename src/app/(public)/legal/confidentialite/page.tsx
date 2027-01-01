@@ -4,6 +4,9 @@ import { PLACEHOLDER_TO_COMPLETE } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Politique de confidentialité (RGPD)',
   description: 'Protection des données personnelles et conformité RGPD de PortVerif.',
+  alternates: {
+    canonical: '/legal/confidentialite',
+  },
 };
 
 export default function ConfidentialitePage() {

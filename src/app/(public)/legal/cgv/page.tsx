@@ -4,6 +4,9 @@ import { PLACEHOLDER_TO_COMPLETE } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Conditions générales de vente (CGV)',
   description: 'Conditions générales de vente et d’intervention PortVerif.',
+  alternates: {
+    canonical: '/legal/cgv',
+  },
 };
 
 export default function CgvPage() {

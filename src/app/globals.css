@@ -1,16 +1,28 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --color-ocean-navy: #0B2D5B;
   --color-riviera-blue: #007BFF;
+  --color-riviera-blue-accessible: #005EC4;
   --color-turquoise: #00C6D7;
   --color-champagne-gold: #D4AF37;
   --color-pearl-grey: #F5F7FA;
   --color-anthracite: #1F2937;
+  --font-sans: var(--font-inter), Inter, Arial, sans-serif;
+  --font-heading: var(--font-montserrat), Montserrat, Arial, sans-serif;
 }
 
 body {
   background-color: var(--color-pearl-grey);
   color: var(--color-anthracite);
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
