@@ -1,0 +1,36 @@
+{
+  "name": "portverif",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:rules": "npx firebase-tools emulators:exec --only firestore \"npx vitest run tests/security/firestore.rules.test.ts\""
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.18",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

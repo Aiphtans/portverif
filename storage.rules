@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    function isOperator() {
+      return isSignedIn()
+        && (request.auth.token.role == 'admin'
+            || request.auth.token.role == 'operator');
+    }
+
+    function isVerifiedOwner(ownerId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == ownerId;
+    }
+
+    // Photos d'inspection : lectures limitées au propriétaire du bateau et aux opérateurs
+    match /inspections/{ownerId}/{boatId}/{inspectionId}/{fileName} {
+      allow read: if isOperator() || isVerifiedOwner(ownerId);
+
+      // Upload limité aux opérateurs, format image strict et taille max 5 Mo
+      allow create, update: if isOperator()
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|webp|png)');
+
+      allow delete: if isAdmin();
+    }
+
+    // Visuels publics de la vitrine (photos des ports, illustrations non sensibles)
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|webp|png|svg\\+xml)');
+    }
+
+    // Refus par défaut
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

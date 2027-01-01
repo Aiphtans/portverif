@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ocean-navy: #0B2D5B;
+  --color-riviera-blue: #007BFF;
+  --color-turquoise: #00C6D7;
+  --color-champagne-gold: #D4AF37;
+  --color-pearl-grey: #F5F7FA;
+  --color-anthracite: #1F2937;
+}
+
+body {
+  background-color: var(--color-pearl-grey);
+  color: var(--color-anthracite);
+  font-family: Inter, Arial, sans-serif;
+}

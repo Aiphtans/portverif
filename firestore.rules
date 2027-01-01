@@ -1,0 +1,176 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // FONCTIONS UTILITAIRES (RBAC via Custom Claims uniquement)
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    function isOperator() {
+      return isSignedIn()
+        && (request.auth.token.role == 'admin'
+            || request.auth.token.role == 'operator');
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function hasOnlyKeys(allowedKeys) {
+      return request.resource.data.keys().hasOnly(allowedKeys);
+    }
+
+    function fieldUnchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // =========================================================================
+    // 1. PORTS (Catalogue public SEO)
+    // =========================================================================
+    match /ports/{portId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 2. USERS (Profils utilisateurs — aucun droit d'admin stocké ici)
+    // =========================================================================
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      // L'utilisateur peut créer/mettre à jour uniquement ses coordonnées.
+      // La suppression passe exclusivement par une fonction serveur (purge RGPD).
+      allow create: if isAdmin() || (
+        isOwner(userId)
+        && hasOnlyKeys(['email', 'displayName', 'phone', 'preferredChannel', 'locale', 'createdAt', 'updatedAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.preferredChannel in ['email', 'whatsapp', 'sms']
+      );
+
+      allow update: if isAdmin() || (
+        isOwner(userId)
+        && hasOnlyKeys(['email', 'displayName', 'phone', 'preferredChannel', 'locale', 'createdAt', 'updatedAt'])
+        && fieldUnchanged('email')
+        && fieldUnchanged('createdAt')
+        && request.resource.data.preferredChannel in ['email', 'whatsapp', 'sms']
+      );
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 3. BOATS (Fiches bateaux non sensibles)
+    // =========================================================================
+    match /boats/{boatId} {
+      allow read: if isOperator()
+        || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+
+      allow create, update, delete: if isAdmin();
+
+      // 3b. SECRETS D'ACCÈS PHYSIQUES (Codes ponton, clés, alarme)
+      // Isolés pour empêcher toute fuite accidentelle lors des requêtes standard.
+      match /private_access/{secretDoc} {
+        allow read: if isOperator();
+        allow write: if isAdmin();
+      }
+    }
+
+    // =========================================================================
+    // 4. INSPECTIONS (Rapports de vérification)
+    // =========================================================================
+    match /inspections/{inspectionId} {
+      // Un propriétaire ne voit QUE ses propres inspections PUBLIÉES (jamais les brouillons)
+      allow read: if isOperator()
+        || (isVerifiedUser()
+            && resource.data.ownerId == request.auth.uid
+            && resource.data.status == 'published');
+
+      // Création réservée aux opérateurs/admins avec validation minimale de structure
+      allow create: if isOperator()
+        && request.resource.data.ownerId is string
+        && request.resource.data.boatId is string
+        && request.resource.data.portId is string
+        && request.resource.data.operatorId == request.auth.uid
+        && request.resource.data.type in ['routine', 'bms_pre', 'bms_post', 'adhoc']
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.overallStatus in ['ok', 'watch', 'urgent'];
+
+      // Modification :
+      // - Un brouillon peut être complété ou publié par un opérateur (sans changer boatId/ownerId).
+      // - Une inspection publiée est IMMUABLE pour préserver sa valeur probante.
+      //   Seul l'admin peut la passer en 'archived'.
+      allow update: if (
+        isOperator()
+        && resource.data.status == 'draft'
+        && request.resource.data.status in ['draft', 'published']
+        && fieldUnchanged('ownerId')
+        && fieldUnchanged('boatId')
+        && fieldUnchanged('createdAt')
+        && request.resource.data.overallStatus in ['ok', 'watch', 'urgent']
+      ) || (
+        isAdmin()
+        && resource.data.status == 'published'
+        && request.resource.data.status == 'archived'
+        && fieldUnchanged('ownerId')
+        && fieldUnchanged('boatId')
+        && fieldUnchanged('checklist')
+        && fieldUnchanged('photos')
+        && fieldUnchanged('publishedAt')
+      );
+
+      // Suppression définitive interdite côté client (purge RGPD via Admin SDK uniquement)
+      allow delete: if false;
+
+      // 4b. CORRECTIFS POST-PUBLICATION (Append-only)
+      match /amendments/{amendmentId} {
+        allow read: if isOperator()
+          || (isVerifiedUser()
+              && get(/databases/$(database)/documents/inspections/$(inspectionId)).data.ownerId == request.auth.uid
+              && get(/databases/$(database)/documents/inspections/$(inspectionId)).data.status == 'published');
+
+        allow create: if isAdmin()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.reason is string
+          && request.resource.data.note is string;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // 5. QUOTES (Demandes de devis — création 100 % via /api/quotes + Admin SDK)
+    // =========================================================================
+    match /quotes/{quoteId} {
+      allow read, update: if isAdmin();
+      allow create, delete: if false;
+    }
+
+    // =========================================================================
+    // 6. AUDIT LOGS (Écriture serveur uniquement)
+    // =========================================================================
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // VERROU GLOBAL (Refus par défaut pour toute autre collection)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
