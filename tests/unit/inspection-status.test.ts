@@ -115,7 +115,17 @@ describe('Garde avant publication d’une inspection', () => {
     ).toEqual({ allowed: false, reason: 'PENDING_PHOTOS' });
   });
 
-  it('bloque si hors-ligne, archivé, déjà publié ou > 30 photos', () => {
+  it('bloque si hors-ligne, archivé, déjà publié, compression active ou > 30 photos', () => {
+    expect(
+      canPublishInspection({
+        status: 'draft',
+        isCompressingPhotos: true,
+        pendingPhotoCount: 0,
+        totalPhotoCount: 0,
+        isOnline: true,
+      }),
+    ).toEqual({ allowed: false, reason: 'COMPRESSING_PHOTOS' });
+
     expect(
       canPublishInspection({
         status: 'draft',

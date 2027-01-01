@@ -12,7 +12,11 @@ import {
   type ReactNode,
 } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { getFirebaseAuth, isFirebaseClientConfigured } from '@/lib/firebase/client';
+import {
+  getFirebaseAuth,
+  isFirebaseClientConfigured,
+  resetFirestoreClientCacheOnSignOut,
+} from '@/lib/firebase/client';
 
 export interface SignOutResult {
   readonly ok: boolean;
@@ -66,6 +70,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       } catch {
         // Ne pas bloquer la gestion de sortie si le client est déjà déconnecté
       }
+      await resetFirestoreClientCacheOnSignOut();
     }
 
     if (

@@ -16,6 +16,7 @@ export type PhotoQueueStatus = 'pending' | 'uploading' | 'error';
 
 export interface QueuedPhotoRecord {
   readonly id: string;
+  readonly operatorUid?: string;
   readonly inspectionId: string;
   readonly ownerId: string;
   readonly boatId: string;
@@ -36,6 +37,7 @@ export interface QueuedPhotoRecord {
 
 export interface EnqueuePhotoInput {
   readonly id?: string;
+  readonly operatorUid?: string;
   readonly inspectionId: string;
   readonly ownerId: string;
   readonly boatId: string;
@@ -233,6 +235,7 @@ export async function enqueuePhoto(
   const trimmedCaption = input.caption?.trim() ?? '';
   const record: QueuedPhotoRecord = {
     id: photoId,
+    ...(input.operatorUid ? { operatorUid: input.operatorUid } : {}),
     inspectionId: input.inspectionId,
     ownerId: input.ownerId,
     boatId: input.boatId,
@@ -256,11 +259,25 @@ export async function enqueuePhoto(
   return record;
 }
 
+function filterByOperator(
+  records: readonly QueuedPhotoRecord[],
+  operatorUid?: string,
+): readonly QueuedPhotoRecord[] {
+  if (!operatorUid) {
+    return records;
+  }
+  return records.filter(
+    (record) => record.operatorUid === undefined || record.operatorUid === operatorUid,
+  );
+}
+
 export async function listPendingPhotos(
   inspectionId?: string,
   store?: PhotoQueueStore,
+  operatorUid?: string,
 ): Promise<readonly QueuedPhotoRecord[]> {
-  return resolveStore(store).getAll(inspectionId);
+  const records = await resolveStore(store).getAll(inspectionId);
+  return filterByOperator(records, operatorUid);
 }
 
 export async function removePendingPhoto(
@@ -278,6 +295,7 @@ export interface FlushQueueProgress {
 
 export interface FlushQueueOptions {
   readonly inspectionId?: string;
+  readonly operatorUid?: string;
   readonly store?: PhotoQueueStore;
   readonly excludeIds?: ReadonlySet<string>;
   readonly uploadPhoto: (record: QueuedPhotoRecord) => Promise<void>;
@@ -296,7 +314,10 @@ export async function flushQueue(
   options: FlushQueueOptions,
 ): Promise<FlushQueueResult> {
   const queueStore = resolveStore(options.store);
-  const allPending = await queueStore.getAll(options.inspectionId);
+  const allPending = filterByOperator(
+    await queueStore.getAll(options.inspectionId),
+    options.operatorUid,
+  );
   const pending = options.excludeIds
     ? allPending.filter((record) => !options.excludeIds?.has(record.id))
     : allPending;
@@ -351,7 +372,10 @@ export async function flushQueue(
     }
   }
 
-  const remainingList = await queueStore.getAll(options.inspectionId);
+  const remainingList = filterByOperator(
+    await queueStore.getAll(options.inspectionId),
+    options.operatorUid,
+  );
   return {
     uploaded,
     failed,

@@ -1,12 +1,14 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import {
+  clearIndexedDbPersistence,
   connectFirestoreEmulator,
   getFirestore,
   initializeFirestore,
   memoryLocalCache,
   persistentLocalCache,
   persistentMultipleTabManager,
+  terminate,
   type Firestore,
 } from 'firebase/firestore';
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from 'firebase/storage';
@@ -168,4 +170,26 @@ export function getFirebaseStorage(): FirebaseStorage {
   }
 
   return storageInstance;
+}
+
+/**
+ * Purge le cache Firestore IndexedDB local lors d'une déconnexion explicite
+ * pour éviter la rémanence de données privées sur un terminal partagé.
+ */
+export async function resetFirestoreClientCacheOnSignOut(): Promise<void> {
+  if (typeof window === 'undefined' || !dbInstance) {
+    return;
+  }
+
+  const currentDb = dbInstance;
+  dbInstance = null;
+  firestoreEmulatorConnected = false;
+  persistenceMode = 'unknown';
+
+  try {
+    await terminate(currentDb);
+    await clearIndexedDbPersistence(currentDb);
+  } catch {
+    // Meilleur effort sans bloquer le parcours de déconnexion
+  }
 }

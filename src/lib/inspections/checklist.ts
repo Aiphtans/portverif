@@ -93,6 +93,7 @@ export function createInitialChecklist(
 export type PublishGuardReason =
   | 'ALREADY_PUBLISHED'
   | 'ARCHIVED'
+  | 'COMPRESSING_PHOTOS'
   | 'PENDING_PHOTOS'
   | 'TOO_MANY_PHOTOS'
   | 'OFFLINE';
@@ -103,6 +104,7 @@ export type PublishGuardResult =
 
 export function canPublishInspection(input: {
   readonly status: InspectionStatus;
+  readonly isCompressingPhotos?: boolean;
   readonly pendingPhotoCount: number;
   readonly totalPhotoCount: number;
   readonly isOnline: boolean;
@@ -115,6 +117,9 @@ export function canPublishInspection(input: {
   }
   if (!input.isOnline) {
     return { allowed: false, reason: 'OFFLINE' };
+  }
+  if (input.isCompressingPhotos) {
+    return { allowed: false, reason: 'COMPRESSING_PHOTOS' };
   }
   if (input.pendingPhotoCount > 0) {
     return { allowed: false, reason: 'PENDING_PHOTOS' };

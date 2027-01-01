@@ -435,6 +435,41 @@ describe('API GET /api/boats/[boatId]/private-access', () => {
     expect(res.status).toBe(500);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
   });
+
+  it('applique un rate-limit défensif par UID opérateur (429 RATE_LIMITED)', async () => {
+    for (let i = 0; i < 30; i += 1) {
+      mockCookiesGet.mockReturnValueOnce({ value: 'op-session' });
+      mockVerifySessionCookie.mockResolvedValueOnce({
+        uid: 'op-rate-test',
+        email: 'operateur@portverif.fr',
+        email_verified: true,
+        role: 'operator',
+      });
+      mockSecretGet.mockResolvedValueOnce({ exists: false });
+
+      const okRes = await getPrivateAccess(
+        new Request('http://localhost:3000/api/boats/boat-1/private-access'),
+        { params: Promise.resolve({ boatId: 'boat-1' }) },
+      );
+      expect(okRes.status).toBe(404);
+    }
+
+    mockCookiesGet.mockReturnValueOnce({ value: 'op-session' });
+    mockVerifySessionCookie.mockResolvedValueOnce({
+      uid: 'op-rate-test',
+      email: 'operateur@portverif.fr',
+      email_verified: true,
+      role: 'operator',
+    });
+
+    const limitedRes = await getPrivateAccess(
+      new Request('http://localhost:3000/api/boats/boat-1/private-access'),
+      { params: Promise.resolve({ boatId: 'boat-1' }) },
+    );
+    expect(limitedRes.status).toBe(429);
+    expect(limitedRes.headers.get('Cache-Control')).toBe('no-store');
+    expect(limitedRes.headers.get('Retry-After')).toBeTruthy();
+  });
 });
 
 describe('Gardes serveur requireOwnerSession & requireOperatorSession', () => {

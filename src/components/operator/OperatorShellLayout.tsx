@@ -38,7 +38,7 @@ export async function OperatorShellLayout({
         {tNav('skipToContent')}
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-xs">
+      <header className="border-b border-slate-200 bg-white shadow-xs sm:sticky sm:top-0 sm:z-30">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <Link
             href="/terrain"

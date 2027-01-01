@@ -85,7 +85,11 @@ export function TerrainDashboardClient({
   }, [boatNameById]);
 
   const canQueryFirebase =
-    isConfigured && isFirebaseClientConfigured() && !authLoading && user !== null;
+    isConfigured &&
+    isFirebaseClientConfigured() &&
+    !authLoading &&
+    user !== null &&
+    user.uid === operatorUid;
   const currentBoatsRequestKey = `${selectedPort}:${reloadNonce}`;
   const draftsLoading =
     authLoading || (canQueryFirebase && loadedDraftsUid !== operatorUid);
@@ -182,7 +186,7 @@ export function TerrainDashboardClient({
     let active = true;
     const loadCounts = async () => {
       try {
-        const pending = await listPendingPhotos();
+        const pending = await listPendingPhotos(undefined, undefined, operatorUid);
         if (!active) {
           return;
         }
@@ -201,7 +205,7 @@ export function TerrainDashboardClient({
     return () => {
       active = false;
     };
-  }, [queueVersion]);
+  }, [operatorUid, queueVersion]);
 
   const queryBoatsBatch = useCallback(
     async (portFilter: 'all' | PortSlug, cursor: QueryDocumentSnapshot | null) => {
@@ -361,7 +365,7 @@ export function TerrainDashboardClient({
     );
   }
 
-  if (!authLoading && isConfigured && user === null) {
+  if (!authLoading && isConfigured && (!user || user.uid !== operatorUid)) {
     return <OperatorSessionExpiredView />;
   }
 

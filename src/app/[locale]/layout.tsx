@@ -55,7 +55,7 @@ export async function generateMetadata({
     },
     appleWebApp: {
       capable: true,
-      title: 'PortVerif Terrain',
+      title: 'PortVerif',
       statusBarStyle: 'default',
     },
   };

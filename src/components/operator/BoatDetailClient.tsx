@@ -100,9 +100,14 @@ export function BoatDetailClient({
   const [offlineInspectionId, setOfflineInspectionId] = useState<string | null>(null);
 
   const showSecretsButtonRef = useRef<HTMLButtonElement | null>(null);
+  const secretsPanelRef = useRef<HTMLDivElement | null>(null);
 
   const canQueryFirebase =
-    isConfigured && isFirebaseClientConfigured() && !authLoading && user !== null;
+    isConfigured &&
+    isFirebaseClientConfigured() &&
+    !authLoading &&
+    user !== null &&
+    user.uid === operatorUid;
   const boatLoading =
     authLoading || (canQueryFirebase && loadedBoatId !== boatId);
 
@@ -141,12 +146,21 @@ export function BoatDetailClient({
     };
   }, [boatId, canQueryFirebase]);
 
-  const clearSecretsAndRestoreFocus = useCallback(() => {
+  const clearSecrets = useCallback((forceFocus: boolean) => {
+    const shouldRestoreFocus =
+      forceFocus ||
+      Boolean(
+        secretsPanelRef.current &&
+          document.activeElement &&
+          secretsPanelRef.current.contains(document.activeElement),
+      );
     setSecretsState(null);
     setSecondsLeft(0);
-    window.requestAnimationFrame(() => {
-      showSecretsButtonRef.current?.focus();
-    });
+    if (shouldRestoreFocus) {
+      window.requestAnimationFrame(() => {
+        showSecretsButtonRef.current?.focus();
+      });
+    }
   }, []);
 
   // Compte à rebours basé sur l'horloge réelle (résistant mise en veille mobile)
@@ -160,7 +174,7 @@ export function BoatDetailClient({
     const syncCountdown = (): void => {
       const remainingMs = expiresAt - Date.now();
       if (remainingMs <= 0) {
-        clearSecretsAndRestoreFocus();
+        clearSecrets(false);
         return;
       }
       setSecondsLeft(Math.ceil(remainingMs / 1000));
@@ -173,7 +187,7 @@ export function BoatDetailClient({
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', syncCountdown);
     };
-  }, [activeSecrets, clearSecretsAndRestoreFocus]);
+  }, [activeSecrets, clearSecrets]);
 
   const handleRevealSecrets = async (): Promise<void> => {
     setSecretsError(null);
@@ -284,7 +298,7 @@ export function BoatDetailClient({
     );
   }
 
-  if (!authLoading && isConfigured && user === null) {
+  if (!authLoading && isConfigured && (!user || user.uid !== operatorUid)) {
     return <OperatorSessionExpiredView />;
   }
 
@@ -360,9 +374,15 @@ export function BoatDetailClient({
         <p className="text-xs font-semibold uppercase tracking-wider text-riviera-blue-accessible">
           {t('boat.eyebrow')}
         </p>
-        <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight text-ocean-navy sm:text-3xl">
-          {boat.name}
-        </h1>
+        {onBackInPlace ? (
+          <h2 className="mt-1 font-heading text-2xl font-bold tracking-tight text-ocean-navy sm:text-3xl">
+            {boat.name}
+          </h2>
+        ) : (
+          <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight text-ocean-navy sm:text-3xl">
+            {boat.name}
+          </h1>
+        )}
         <p className="mt-1 text-sm font-medium text-slate-700">
           {getPortDisplayName(boat.portId, locale)}
         </p>
@@ -444,14 +464,17 @@ export function BoatDetailClient({
               : t('boat.privateAccess.showButton')}
           </button>
         ) : (
-          <div className="space-y-4 rounded-xl border-2 border-ocean-navy bg-pearl-grey p-4">
+          <div
+            ref={secretsPanelRef}
+            className="space-y-4 rounded-xl border-2 border-ocean-navy bg-pearl-grey p-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-3">
               <span className="rounded-full border border-ocean-navy bg-white px-3 py-1 text-xs font-semibold text-ocean-navy">
                 {t('boat.privateAccess.countdown', { seconds: secondsLeft })}
               </span>
               <button
                 type="button"
-                onClick={clearSecretsAndRestoreFocus}
+                onClick={() => clearSecrets(true)}
                 className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-500 bg-white px-3.5 py-2 text-xs font-semibold text-ocean-navy hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
               >
                 {t('boat.privateAccess.hideButton')}

@@ -247,9 +247,12 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
 
       // 3b. SECRETS D'ACCÈS PHYSIQUES (Codes ponton, clés, alarme)
-      // Isolés pour empêcher toute fuite accidentelle lors des requêtes standard.
+      // Lecture client totalement bloquée : toute lecture des codes d'accès physiques
+      // passe exclusivement par l'API serveur auditée GET /api/boats/[boatId]/private-access
+      // (via Firebase Admin SDK + journalisation fail-closed dans audit_logs), afin
+      // qu'aucun opérateur ne puisse contourner l'audit en lisant directement via le SDK client Firestore.
       match /private_access/{secretDoc} {
-        allow read: if isOperator();
+        allow read: if false;
         allow write: if isAdmin();
       }
     }

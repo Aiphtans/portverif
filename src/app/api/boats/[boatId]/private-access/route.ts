@@ -3,11 +3,14 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession } from '@/lib/auth/server-guards';
 import { getAdminDb } from '@/lib/firebase/admin';
+import { checkRateLimit } from '@/lib/security/rate-limit';
 import { COLLECTIONS } from '@/types/domain';
 
 export const runtime = 'nodejs';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
+const PRIVATE_ACCESS_RATE_LIMIT = 30;
+const PRIVATE_ACCESS_WINDOW_MS = 10 * 60 * 1000;
 
 const boatIdSchema = z
   .string()
@@ -78,6 +81,23 @@ export async function GET(
       return NextResponse.json(
         { ok: false, errorCode: 'FORBIDDEN' },
         { status: 403, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    const rateResult = checkRateLimit(`private-access:${session.uid}`, {
+      limit: PRIVATE_ACCESS_RATE_LIMIT,
+      windowMs: PRIVATE_ACCESS_WINDOW_MS,
+    });
+    if (!rateResult.allowed) {
+      return NextResponse.json(
+        { ok: false, errorCode: 'RATE_LIMITED' },
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE_HEADERS,
+            'Retry-After': String(rateResult.retryAfterSeconds),
+          },
+        },
       );
     }
 

@@ -18,7 +18,7 @@ interface SessionApiSuccess {
 }
 
 const INPUT_CLASS =
-  'mt-1.5 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-2 focus:outline-offset-2 focus:outline-riviera-blue-accessible';
+  'mt-1.5 min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-2 focus:outline-offset-2 focus:outline-riviera-blue-accessible';
 
 function getFirebaseCode(err: unknown): string | null {
   if (typeof err === 'object' && err !== null && 'code' in err) {
@@ -70,7 +70,7 @@ export function LoginForm() {
   }, [mode]);
 
   if (mode === 'unverified') {
-    return <EmailVerificationPanel initialEmail={pendingEmail} />;
+    return <EmailVerificationPanel initialEmail={pendingEmail} autoFocusHeading />;
   }
 
   const switchMode = (nextMode: 'login' | 'reset'): void => {
@@ -258,7 +258,10 @@ export function LoginForm() {
 
           <div>
             <label htmlFor="reset-email" className="block text-sm font-semibold text-ocean-navy">
-              {t('emailLabel')} <span className="text-red-700">*</span>
+              {t('emailLabel')}{' '}
+              <span className="text-red-700" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id="reset-email"
@@ -291,7 +294,7 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-slate-500 bg-white px-4 py-2 text-sm font-semibold text-ocean-navy transition-colors hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-500 bg-white px-4 py-2 text-sm font-semibold text-ocean-navy transition-colors hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
             >
               {t('reset.backToLogin')}
             </button>
@@ -355,7 +358,10 @@ export function LoginForm() {
 
         <div>
           <label htmlFor="login-email" className="block text-sm font-semibold text-ocean-navy">
-            {t('emailLabel')} <span className="text-red-700">*</span>
+            {t('emailLabel')}{' '}
+            <span className="text-red-700" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="login-email"
@@ -383,12 +389,15 @@ export function LoginForm() {
               htmlFor="login-password"
               className="block text-sm font-semibold text-ocean-navy"
             >
-              {t('passwordLabel')} <span className="text-red-700">*</span>
+              {t('passwordLabel')}{' '}
+              <span className="text-red-700" aria-hidden="true">
+                *
+              </span>
             </label>
             <button
               type="button"
               onClick={() => switchMode('reset')}
-              className="min-h-6 rounded px-1 text-xs font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+              className="inline-flex min-h-11 items-center rounded px-1.5 text-xs font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
             >
               {t('forgotPasswordLink')}
             </button>
@@ -404,14 +413,14 @@ export function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={Boolean(passwordError || globalError)}
               aria-describedby={loginPasswordDescribedBy}
-              className="w-full rounded-lg border border-slate-500 bg-white py-2.5 pl-3.5 pr-24 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-2 focus:outline-offset-2 focus:outline-riviera-blue-accessible"
+              className="min-h-12 w-full rounded-lg border border-slate-500 bg-white py-2.5 pl-3.5 pr-24 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-2 focus:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
               placeholder={t('passwordPlaceholder')}
             />
             <button
               type="button"
               aria-label={showPassword ? t('hidePassword') : t('showPassword')}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute inset-y-1 right-1 inline-flex min-w-12 items-center justify-center rounded-md px-2.5 text-xs font-semibold text-ocean-navy hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+              className="absolute right-1 top-1/2 inline-flex min-h-11 min-w-12 -translate-y-1/2 items-center justify-center rounded-md px-2.5 text-xs font-semibold text-ocean-navy hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
             >
               {showPassword ? t('hidePasswordShort') : t('showPasswordShort')}
             </button>
@@ -436,7 +445,7 @@ export function LoginForm() {
         <p>{t('noAccountNote')}</p>
         <Link
           href="/devis"
-          className="mt-2 inline-flex min-h-6 items-center font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+          className="mt-1 inline-flex min-h-11 items-center font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
         >
           {t('requestQuoteLink')}
         </Link>

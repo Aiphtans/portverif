@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { SignOutButton } from '@/components/auth/SignOutButton';
+import { ClientNavLinks } from '@/components/client/ClientNavLinks';
 import { BrandMark } from '@/components/public/BrandMark';
 import { LanguageSwitcher } from '@/components/public/LanguageSwitcher';
 import { Link } from '@/i18n/navigation';
@@ -40,7 +41,7 @@ export async function ClientShellLayout({
         {tNav('skipToContent')}
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-xs print:hidden">
+      <header className="border-b border-slate-200 bg-white shadow-xs print:hidden sm:sticky sm:top-0 sm:z-30">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <Link
             href={isVerifiedClient ? '/dashboard' : '/'}
@@ -61,22 +62,7 @@ export async function ClientShellLayout({
             aria-label={tDashboardNav('ariaLabel')}
             className="flex flex-wrap items-center gap-2"
           >
-            {isVerifiedClient ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-ocean-navy transition-colors hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
-                >
-                  {tDashboardNav('overview')}
-                </Link>
-                <Link
-                  href="/dashboard/profile"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-ocean-navy transition-colors hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
-                >
-                  {tDashboardNav('profile')}
-                </Link>
-              </>
-            ) : null}
+            {isVerifiedClient ? <ClientNavLinks /> : null}
 
             {isStaff ? (
               <Link

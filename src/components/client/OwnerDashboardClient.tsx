@@ -451,8 +451,8 @@ export function OwnerDashboardClient({
 
         {boatsLoading ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-busy="true">
-            <div className="h-44 animate-pulse rounded-xl bg-pearl-grey" />
-            <div className="h-44 animate-pulse rounded-xl bg-pearl-grey" />
+            <div className="h-44 animate-pulse rounded-xl bg-pearl-grey motion-reduce:animate-none" />
+            <div className="h-44 animate-pulse rounded-xl bg-pearl-grey motion-reduce:animate-none" />
           </div>
         ) : initialState.boats.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-pearl-grey p-6">
@@ -605,7 +605,7 @@ export function OwnerDashboardClient({
                 id="owner-boat-filter"
                 value={selectedBoatId}
                 onChange={(event) => setSelectedBoatId(event.target.value)}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+                className="min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3.5 py-2 text-sm font-medium text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
               >
                 <option value="all">{tOverview('allBoatsOption')}</option>
                 {initialState.boats.map((boat) => (
@@ -621,8 +621,8 @@ export function OwnerDashboardClient({
         {feedLoading ? (
           <div className="space-y-3" aria-busy="true">
             <p className="text-sm text-slate-600">{tOverview('loading')}</p>
-            <div className="h-28 animate-pulse rounded-xl bg-pearl-grey" />
-            <div className="h-28 animate-pulse rounded-xl bg-pearl-grey" />
+            <div className="h-28 animate-pulse rounded-xl bg-pearl-grey motion-reduce:animate-none" />
+            <div className="h-28 animate-pulse rounded-xl bg-pearl-grey motion-reduce:animate-none" />
           </div>
         ) : feedState.reports.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-pearl-grey p-6">

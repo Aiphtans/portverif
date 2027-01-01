@@ -203,22 +203,34 @@ export async function GET(
       );
     }
 
-    const declaredSize = Number(metadata.size);
-    if (Number.isFinite(declaredSize) && declaredSize > MAX_DOWNLOAD_BYTES) {
+    if (metadata.size !== undefined) {
+      const declaredSize = Number(metadata.size);
+      if (
+        !Number.isFinite(declaredSize) ||
+        declaredSize < 0 ||
+        declaredSize > MAX_DOWNLOAD_BYTES
+      ) {
+        return NextResponse.json(
+          { ok: false, errorCode: 'PAYLOAD_TOO_LARGE' },
+          { status: 413, headers: NO_STORE_HEADERS },
+        );
+      }
+    }
+
+    const [buffer] = await file.download();
+    if (buffer.byteLength > MAX_DOWNLOAD_BYTES) {
       return NextResponse.json(
         { ok: false, errorCode: 'PAYLOAD_TOO_LARGE' },
         { status: 413, headers: NO_STORE_HEADERS },
       );
     }
 
-    const [buffer] = await file.download();
-
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
         'Content-Type': contentType,
         'Content-Disposition': 'inline',
-        'Cache-Control': 'private, max-age=300, no-transform',
+        'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
       },
     });

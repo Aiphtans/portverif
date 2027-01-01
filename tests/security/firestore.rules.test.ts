@@ -373,11 +373,12 @@ describe('3. Boats & secrets physiques (private_access)', () => {
     );
   });
 
-  it('isole strictement private_access/secrets (opérateur lecture seule, admin écriture, client refusé)', async () => {
+  it('isole strictement private_access/secrets (lecture directe client refusée y compris opérateur/admin, passage obligatoire par API auditée)', async () => {
     await assertFails(getDoc(doc(getAnonDb(), 'boats/boat-1/private_access/secrets')));
     await assertFails(getDoc(doc(getOwner1Db(), 'boats/boat-1/private_access/secrets')));
-
-    await assertSucceeds(getDoc(doc(getOperatorDb(), 'boats/boat-1/private_access/secrets')));
+    await assertFails(getDoc(doc(getOwner2Db(), 'boats/boat-1/private_access/secrets')));
+    await assertFails(getDoc(doc(getOperatorDb(), 'boats/boat-1/private_access/secrets')));
+    await assertFails(getDoc(doc(getAdminDb(), 'boats/boat-1/private_access/secrets')));
     await assertFails(
       updateDoc(doc(getOperatorDb(), 'boats/boat-1/private_access/secrets'), {
         pontoonCode: '0000',
@@ -397,6 +398,16 @@ describe('4. Inspections (visibilité, immutabilité et correctifs)', () => {
     await assertFails(getDoc(doc(getOwner1Db(), 'inspections/insp-draft')));
     await assertSucceeds(getDoc(doc(getOwner1Db(), 'inspections/insp-published')));
     await assertFails(getDoc(doc(getOwner2Db(), 'inspections/insp-published')));
+    await assertFails(getDoc(doc(getOwner2Db(), 'inspections/insp-draft')));
+    await assertFails(
+      getDocs(
+        query(
+          collection(getOwner2Db(), 'inspections'),
+          where('ownerId', '==', 'owner-1'),
+          where('status', '==', 'published'),
+        ),
+      ),
+    );
     await assertFails(getDoc(doc(getOwner1UnverifiedDb(), 'inspections/insp-published')));
   });
 
@@ -550,6 +561,9 @@ describe('4. Inspections (visibilité, immutabilité et correctifs)', () => {
     );
     await assertFails(
       getDoc(doc(getOwner2Db(), 'inspections/insp-published/amendments/amend-1')),
+    );
+    await assertFails(
+      getDocs(collection(getOwner2Db(), 'inspections/insp-published/amendments')),
     );
 
     await assertFails(

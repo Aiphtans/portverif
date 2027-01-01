@@ -90,10 +90,12 @@ export function InspectionEditorClient({
     useState<InspectionPhotoCategory>('mooringLines');
   const [pendingPhotos, setPendingPhotos] = useState<readonly QueuedPhotoRecord[]>([]);
   const [confirmPublishOpen, setConfirmPublishOpen] = useState<boolean>(false);
+  const [photosCompressing, setPhotosCompressing] = useState<boolean>(false);
   const [publishing, setPublishing] = useState<boolean>(false);
   const [publishError, setPublishError] = useState<string | null>(null);
 
   const dirtyDraftRef = useRef<boolean>(false);
+  const photosCompressingRef = useRef<boolean>(false);
   const isMountedRef = useRef<boolean>(true);
   const debounceTimerRef = useRef<number | null>(null);
   const photosSectionRef = useRef<HTMLElement | null>(null);
@@ -120,7 +122,11 @@ export function InspectionEditorClient({
   }, [checklist, overallStatus, summary]);
 
   const canQueryFirebase =
-    isConfigured && isFirebaseClientConfigured() && !authLoading && user !== null;
+    isConfigured &&
+    isFirebaseClientConfigured() &&
+    !authLoading &&
+    user !== null &&
+    user.uid === operatorUid;
   const loading =
     authLoading || (canQueryFirebase && loadedInspectionId !== inspectionId);
 
@@ -198,7 +204,7 @@ export function InspectionEditorClient({
     let active = true;
     const loadPending = async () => {
       try {
-        const items = await listPendingPhotos(inspectionId);
+        const items = await listPendingPhotos(inspectionId, undefined, operatorUid);
         if (active) {
           setPendingPhotos(items);
         }
@@ -212,7 +218,7 @@ export function InspectionEditorClient({
     return () => {
       active = false;
     };
-  }, [inspectionId, queueVersion]);
+  }, [inspectionId, operatorUid, queueVersion]);
 
   const persistDraftNow = useCallback(async (): Promise<void> => {
     if (!isFirebaseClientConfigured()) {
@@ -485,8 +491,17 @@ export function InspectionEditorClient({
     scheduleDraftSave();
   };
 
+  const handlePhotosCompressingChange = useCallback((next: boolean): void => {
+    photosCompressingRef.current = next;
+    setPhotosCompressing(next);
+  }, []);
+
   const handleOpenPublishDialog = async (): Promise<void> => {
     setPublishError(null);
+    if (photosCompressingRef.current) {
+      setPublishError(t('inspection.publish.blockedCompressing'));
+      return;
+    }
     if (dirtyDraftRef.current) {
       await persistDraftNow();
     }
@@ -508,11 +523,21 @@ export function InspectionEditorClient({
     setPublishError(null);
 
     try {
+      if (photosCompressingRef.current) {
+        setPublishError(t('inspection.publish.blockedCompressing'));
+        return;
+      }
+
       await waitForActivePhotoSync();
 
-      const latestPending = await listPendingPhotos(inspectionId);
+      const latestPending = await listPendingPhotos(
+        inspectionId,
+        undefined,
+        operatorUid,
+      );
       const guard = canPublishInspection({
         status: inspection.status,
+        isCompressingPhotos: photosCompressingRef.current,
         pendingPhotoCount: latestPending.length,
         totalPhotoCount: inspection.photos.length + latestPending.length,
         isOnline,
@@ -573,7 +598,7 @@ export function InspectionEditorClient({
     }
   };
 
-  if (!authLoading && isConfigured && user === null) {
+  if (!authLoading && isConfigured && (!user || user.uid !== operatorUid)) {
     return <OperatorSessionExpiredView />;
   }
 
@@ -615,6 +640,7 @@ export function InspectionEditorClient({
   const totalPhotoCount = inspection.photos.length + pendingPhotos.length;
   const publishCheck = canPublishInspection({
     status: inspection.status,
+    isCompressingPhotos: photosCompressing,
     pendingPhotoCount: pendingPhotos.length,
     totalPhotoCount,
     isOnline,
@@ -682,9 +708,15 @@ export function InspectionEditorClient({
             <p className="text-xs font-semibold uppercase tracking-wider text-riviera-blue-accessible">
               {t(`types.${inspection.type}`)}
             </p>
-            <h1 className="mt-1 font-heading text-2xl font-bold text-ocean-navy">
-              {boatDisplayName}
-            </h1>
+            {onBackInPlace ? (
+              <h2 className="mt-1 font-heading text-2xl font-bold text-ocean-navy">
+                {boatDisplayName}
+              </h2>
+            ) : (
+              <h1 className="mt-1 font-heading text-2xl font-bold text-ocean-navy">
+                {boatDisplayName}
+              </h1>
+            )}
             <p className="mt-0.5 text-sm font-medium text-slate-700">
               {portDisplayName}
               {boat?.berthZone ? ` • ${boat.berthZone}` : ''}
@@ -737,7 +769,7 @@ export function InspectionEditorClient({
               id="published-notice-title"
               ref={publishedNoticeTitleRef}
               tabIndex={-1}
-              className="font-bold focus:outline-none"
+              className="font-semibold focus:outline-none"
             >
               {t('inspection.publishedNoticeTitle')}
             </p>
@@ -787,6 +819,7 @@ export function InspectionEditorClient({
         pendingPhotos={pendingPhotos}
         selectedCategory={selectedPhotoCategory}
         onSelectedCategoryChange={setSelectedPhotoCategory}
+        onCompressingChange={handlePhotosCompressingChange}
         isReadOnly={isReadOnly}
       />
 
@@ -811,11 +844,13 @@ export function InspectionEditorClient({
               >
                 {publishCheck.reason === 'OFFLINE'
                   ? t('inspection.publish.blockedOffline')
-                  : publishCheck.reason === 'PENDING_PHOTOS'
-                    ? t('inspection.publish.blockedPendingPhotos', {
-                        count: pendingPhotos.length,
-                      })
-                    : t('inspection.publish.blockedTooManyPhotos')}
+                  : publishCheck.reason === 'COMPRESSING_PHOTOS'
+                    ? t('inspection.publish.blockedCompressing')
+                    : publishCheck.reason === 'PENDING_PHOTOS'
+                      ? t('inspection.publish.blockedPendingPhotos', {
+                          count: pendingPhotos.length,
+                        })
+                      : t('inspection.publish.blockedTooManyPhotos')}
               </p>
 
               {publishCheck.reason === 'PENDING_PHOTOS' && isOnline ? (

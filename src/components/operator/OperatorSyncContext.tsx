@@ -52,7 +52,11 @@ export function OperatorSyncProvider({ children }: { readonly children: ReactNod
 
   const refreshQueue = useCallback(async (): Promise<void> => {
     try {
-      const pending = await listPendingPhotos();
+      const pending = await listPendingPhotos(
+        undefined,
+        undefined,
+        userRef.current?.uid,
+      );
       setPendingCount(pending.length);
       setErrorCount(pending.filter((item) => item.status === 'error').length);
       setQueueVersion((prev) => prev + 1);
@@ -77,7 +81,11 @@ export function OperatorSyncProvider({ children }: { readonly children: ReactNod
       setSyncState('syncing');
       try {
         const result = await syncPendingInspectionPhotos({ inspectionId });
-        const remainingList = await listPendingPhotos();
+        const remainingList = await listPendingPhotos(
+          undefined,
+          undefined,
+          activeUser.uid,
+        );
         setPendingCount(remainingList.length);
         setErrorCount(remainingList.filter((item) => item.status === 'error').length);
         setQueueVersion((prev) => prev + 1);
@@ -110,7 +118,11 @@ export function OperatorSyncProvider({ children }: { readonly children: ReactNod
     let active = true;
 
     const bootstrap = async (): Promise<void> => {
-      const pending = await listPendingPhotos().catch(() => []);
+      const pending = await listPendingPhotos(
+        undefined,
+        undefined,
+        userRef.current?.uid,
+      ).catch(() => []);
       if (!active) {
         return;
       }
@@ -175,7 +187,11 @@ export function OperatorSyncProvider({ children }: { readonly children: ReactNod
 
     let active = true;
     const syncIfPending = async (): Promise<void> => {
-      const pending = await listPendingPhotos().catch(() => []);
+      const pending = await listPendingPhotos(
+        undefined,
+        undefined,
+        user.uid,
+      ).catch(() => []);
       if (!active || pending.length === 0) {
         return;
       }
@@ -188,7 +204,7 @@ export function OperatorSyncProvider({ children }: { readonly children: ReactNod
     return () => {
       active = false;
     };
-  }, [triggerQueueFlush, user?.emailVerified]);
+  }, [triggerQueueFlush, user?.emailVerified, user?.uid]);
 
   const value = useMemo<OperatorSyncContextValue>(
     () => ({

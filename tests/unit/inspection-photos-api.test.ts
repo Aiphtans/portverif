@@ -234,9 +234,7 @@ describe('API GET /api/inspections/[inspectionId]/photos/[photoIndex]', () => {
       'inspections/owner-1/boat-1/insp-pub/amarre.webp',
     );
     expect(res.headers.get('Content-Type')).toBe('image/webp');
-    expect(res.headers.get('Cache-Control')).toBe(
-      'private, max-age=300, no-transform',
-    );
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
     const body = new Uint8Array(await res.arrayBuffer());

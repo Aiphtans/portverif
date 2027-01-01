@@ -266,7 +266,7 @@ export function ReportPhotoGallery({
                       className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                     />
                   )}
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-ocean-navy/90 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  <span className="print-status-badge absolute left-2.5 top-2.5 rounded-full bg-ocean-navy/90 px-2.5 py-0.5 text-[11px] font-semibold text-white print:border print:border-ocean-navy print:bg-white print:text-ocean-navy">
                     {categoryLabel}
                   </span>
                 </span>
@@ -320,19 +320,19 @@ export function ReportPhotoGallery({
             </button>
           </div>
 
-          <div className="mx-auto my-4 flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center gap-3">
+          <div className="mx-auto my-4 flex min-h-0 w-full max-w-5xl flex-1 flex-wrap items-center justify-center gap-3 sm:flex-nowrap">
             <button
               ref={prevButtonRef}
               type="button"
               disabled={activeIndex === 0}
               onClick={goPrevious}
               aria-label={t('lightbox.previousButton')}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-slate-500 bg-slate-900/90 px-3 text-base font-bold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise disabled:cursor-not-allowed disabled:opacity-40"
+              className="order-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-slate-500 bg-slate-900/90 px-4 text-base font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise disabled:cursor-not-allowed disabled:opacity-40 sm:order-1 sm:px-3"
             >
               ←
             </button>
 
-            <div className="flex max-h-[72vh] flex-1 items-center justify-center overflow-hidden rounded-xl bg-black/40 p-2">
+            <div className="order-1 flex max-h-[64vh] w-full items-center justify-center overflow-hidden rounded-xl bg-black/40 p-2 sm:order-2 sm:max-h-[72vh] sm:w-auto sm:flex-1">
               {failedIndices.has(activeIndex) ? (
                 <p className="px-6 py-12 text-center text-sm text-slate-200">
                   {t('photoUnavailable')}
@@ -343,7 +343,7 @@ export function ReportPhotoGallery({
                   src={buildOwnerPhotoApiUrl(inspectionId, activeIndex)}
                   alt={activePhoto.caption?.trim() || resolveCategoryLabel(activePhoto)}
                   onError={() => markFailed(activeIndex)}
-                  className="max-h-[68vh] w-auto max-w-full rounded-lg object-contain"
+                  className="max-h-[60vh] w-auto max-w-full rounded-lg object-contain sm:max-h-[68vh]"
                 />
               )}
             </div>
@@ -354,7 +354,7 @@ export function ReportPhotoGallery({
               disabled={activeIndex === photos.length - 1}
               onClick={goNext}
               aria-label={t('lightbox.nextButton')}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-slate-500 bg-slate-900/90 px-3 text-base font-bold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise disabled:cursor-not-allowed disabled:opacity-40"
+              className="order-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-slate-500 bg-slate-900/90 px-4 text-base font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
             >
               →
             </button>

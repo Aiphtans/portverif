@@ -219,8 +219,8 @@ export function OwnerReportDetailClient({
     return (
       <div className="space-y-4" aria-busy="true">
         <p className="text-sm font-medium text-slate-600">{tReport('loading')}</p>
-        <div className="h-44 animate-pulse rounded-2xl bg-white" />
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
+        <div className="h-44 animate-pulse rounded-2xl bg-white motion-reduce:animate-none" />
+        <div className="h-64 animate-pulse rounded-2xl bg-white motion-reduce:animate-none" />
       </div>
     );
   }
@@ -408,7 +408,7 @@ export function OwnerReportDetailClient({
           </p>
         ) : null}
 
-        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 print:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-pearl-grey/50 p-4">
             <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-ocean-navy">
               {tReport('weatherTitle')}
@@ -448,7 +448,7 @@ export function OwnerReportDetailClient({
           </p>
         </div>
 
-        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-2">
           {INSPECTION_CHECKLIST_KEYS.map((key) => {
             const item = resolveChecklistItem(inspection.checklist, key);
             const note = item.note?.trim();
@@ -519,7 +519,7 @@ export function OwnerReportDetailClient({
                 className="print-avoid-break rounded-xl border border-slate-200 bg-pearl-grey/60 p-4"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-sm font-bold text-ocean-navy">
+                  <p className="text-sm font-semibold text-ocean-navy">
                     <span className="font-medium text-slate-600">
                       {tReport('amendmentReasonPrefix')}{' '}
                     </span>

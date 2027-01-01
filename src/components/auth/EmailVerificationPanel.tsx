@@ -2,7 +2,7 @@
 
 import { sendEmailVerification } from 'firebase/auth';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { SignOutButton } from '@/components/auth/SignOutButton';
 import { useRouter } from '@/i18n/navigation';
@@ -24,13 +24,22 @@ function getFirebaseCode(err: unknown): string | null {
 
 export function EmailVerificationPanel({
   initialEmail,
+  autoFocusHeading = false,
 }: {
   readonly initialEmail?: string | null;
+  readonly autoFocusHeading?: boolean;
 }) {
   const t = useTranslations('auth.verifyEmail');
   const locale = useLocale();
   const router = useRouter();
   const { user, loading, isConfigured } = useAuth();
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    if (autoFocusHeading) {
+      headingRef.current?.focus();
+    }
+  }, [autoFocusHeading]);
 
   const [pendingAction, setPendingAction] = useState<'resend' | 'refresh' | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -131,7 +140,9 @@ export function EmailVerificationPanel({
       </p>
       <h1
         id="verify-email-title"
-        className="mt-4 text-2xl font-bold tracking-tight text-ocean-navy"
+        ref={headingRef}
+        tabIndex={-1}
+        className="mt-4 text-2xl font-bold tracking-tight text-ocean-navy focus:outline-none"
       >
         {t('title')}
       </h1>
@@ -166,7 +177,7 @@ export function EmailVerificationPanel({
           type="button"
           disabled={actionsDisabled}
           onClick={handleRefresh}
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-ocean-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ocean-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pendingAction === 'refresh' ? t('refreshingButton') : t('refreshButton')}
         </button>
@@ -175,7 +186,7 @@ export function EmailVerificationPanel({
           type="button"
           disabled={actionsDisabled}
           onClick={handleResend}
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-riviera-blue-accessible px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-riviera-blue-accessible px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pendingAction === 'resend' ? t('resendingButton') : t('resendButton')}
         </button>

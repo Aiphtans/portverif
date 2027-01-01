@@ -43,6 +43,9 @@ export function InspectionPublishDialog({
       return;
     }
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     cancelButtonRef.current?.focus();
@@ -77,6 +80,7 @@ export function InspectionPublishDialog({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       const previous = previousFocusRef.current;
       if (previous && previous.isConnected) {
@@ -95,6 +99,7 @@ export function InspectionPublishDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="publish-confirm-title"
+      aria-describedby="publish-confirm-desc"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
     >
       <div
@@ -108,7 +113,9 @@ export function InspectionPublishDialog({
           {t('confirmTitle')}
         </h2>
 
-        <p className="text-sm leading-relaxed text-anthracite">{t('confirmBody')}</p>
+        <p id="publish-confirm-desc" className="text-sm leading-relaxed text-anthracite">
+          {t('confirmBody')}
+        </p>
 
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-anthracite">
           <li>{t('confirmBullet1')}</li>

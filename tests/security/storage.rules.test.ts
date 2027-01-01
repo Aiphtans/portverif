@@ -136,12 +136,16 @@ describe('Storage Rules — Photos d’inspections et médias publics', () => {
     await assertFails(getBytes(ref(getOwner1UnverifiedStorage(), PUBLISHED_PHOTO_PATH)));
     await assertFails(getBytes(ref(getOperatorUnverifiedStorage(), DRAFT_PHOTO_PATH)));
 
-    // Anti-IDOR et blocage des lectures directes client (URLs signées serveur dédiées aux clients)
+    // Anti-IDOR et blocage des lectures directes client (URLs signées / proxy serveur dédiés aux clients)
     await assertFails(getBytes(ref(getOwner1Storage(), DRAFT_PHOTO_PATH)));
     await assertFails(getBytes(ref(getOwner1Storage(), PUBLISHED_PHOTO_PATH)));
+    await assertFails(getBytes(ref(getOwner2Storage(), DRAFT_PHOTO_PATH)));
     await assertFails(getBytes(ref(getOwner2Storage(), PUBLISHED_PHOTO_PATH)));
     await assertFails(
       listAll(ref(getOwner1Storage(), 'inspections/owner-1/boat-1/insp-published')),
+    );
+    await assertFails(
+      listAll(ref(getOwner2Storage(), 'inspections/owner-1/boat-1/insp-published')),
     );
     await assertFails(
       uploadBytes(

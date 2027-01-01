@@ -146,17 +146,23 @@ export function InspectionChecklistSection({
           {INSPECTION_CHECKLIST_KEYS.map((key) => {
             const item = checklist[key] ?? { state: 'na' as const };
             const noteId = `checklist-note-${key}`;
+            const headingId = `checklist-heading-${key}`;
             const itemLabel = t(`checklist.${key}.label`);
 
             return (
-              <fieldset
+              <div
                 key={key}
+                role="group"
+                aria-labelledby={headingId}
                 className="space-y-3 rounded-xl border border-slate-400 bg-pearl-grey/70 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <legend className="px-1 font-heading text-base font-bold text-ocean-navy">
+                  <h3
+                    id={headingId}
+                    className="px-1 font-heading text-base font-bold text-ocean-navy"
+                  >
                     {itemLabel}
-                  </legend>
+                  </h3>
                   {!isReadOnly ? (
                     <button
                       type="button"
@@ -231,7 +237,7 @@ export function InspectionChecklistSection({
                     </div>
                   </>
                 )}
-              </fieldset>
+              </div>
             );
           })}
         </div>

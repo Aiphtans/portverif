@@ -218,7 +218,7 @@ export function OwnerProfileClient({
     return (
       <div className="space-y-4" aria-busy="true">
         <p className="text-sm font-medium text-slate-600">{t('loading')}</p>
-        <div className="h-72 animate-pulse rounded-2xl bg-white" />
+        <div className="h-72 animate-pulse rounded-2xl bg-white motion-reduce:animate-none" />
       </div>
     );
   }
@@ -274,7 +274,7 @@ export function OwnerProfileClient({
 
         <form onSubmit={(event) => void handleSubmit(event)} noValidate className="mt-6 space-y-5">
           <p className="text-xs text-slate-600">
-            <span className="font-bold text-ocean-navy" aria-hidden="true">
+            <span className="font-semibold text-ocean-navy" aria-hidden="true">
               *{' '}
             </span>
             {t('requiredLegend')}
@@ -294,7 +294,7 @@ export function OwnerProfileClient({
               readOnly
               aria-readonly="true"
               aria-describedby="profile-email-hint"
-              className="mt-1.5 min-h-11 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-pearl-grey px-3.5 py-2 text-sm font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+              className="mt-1.5 min-h-11 w-full cursor-not-allowed rounded-xl border border-slate-400 bg-pearl-grey px-3.5 py-2 text-sm font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
             />
             <p id="profile-email-hint" className="mt-1 text-xs text-slate-600">
               {t('fields.email.immutableHint')}
@@ -314,6 +314,7 @@ export function OwnerProfileClient({
             <input
               id="profile-display-name"
               type="text"
+              autoComplete="name"
               required
               maxLength={120}
               value={displayName}
@@ -323,7 +324,7 @@ export function OwnerProfileClient({
               aria-describedby={
                 fieldErrors.displayName ? 'profile-display-name-error' : undefined
               }
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
             />
             {fieldErrors.displayName ? (
               <p
@@ -349,6 +350,7 @@ export function OwnerProfileClient({
             <input
               id="profile-phone"
               type="tel"
+              autoComplete="tel"
               required
               maxLength={30}
               value={phone}
@@ -360,7 +362,7 @@ export function OwnerProfileClient({
                   ? 'profile-phone-error profile-phone-hint'
                   : 'profile-phone-hint'
               }
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
             />
             <p id="profile-phone-hint" className="mt-1 text-xs text-slate-600">
               {t('fields.phone.hint')}
@@ -399,7 +401,7 @@ export function OwnerProfileClient({
                     ? 'profile-channel-error profile-channel-hint'
                     : 'profile-channel-hint'
                 }
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
               >
                 {PREFERRED_CHANNELS.map((channel) => (
                   <option key={channel} value={channel}>
@@ -443,7 +445,7 @@ export function OwnerProfileClient({
                     ? 'profile-locale-error profile-locale-hint'
                     : 'profile-locale-hint'
                 }
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3.5 py-2 text-sm text-anthracite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
                   <option key={loc} value={loc}>

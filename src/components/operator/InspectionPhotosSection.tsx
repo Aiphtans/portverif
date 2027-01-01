@@ -3,6 +3,7 @@
 import { getDownloadURL, ref } from 'firebase/storage';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { useOperatorSync } from '@/components/operator/OperatorSyncContext';
 import { getFirebaseStorage, isFirebaseClientConfigured } from '@/lib/firebase/client';
 import {
@@ -30,6 +31,7 @@ interface InspectionPhotosSectionProps {
   readonly pendingPhotos: readonly QueuedPhotoRecord[];
   readonly selectedCategory: InspectionPhotoCategory;
   readonly onSelectedCategoryChange: (category: InspectionPhotoCategory) => void;
+  readonly onCompressingChange?: (compressing: boolean) => void;
   readonly isReadOnly: boolean;
 }
 
@@ -85,9 +87,11 @@ export function InspectionPhotosSection({
   pendingPhotos,
   selectedCategory,
   onSelectedCategoryChange,
+  onCompressingChange,
   isReadOnly,
 }: InspectionPhotosSectionProps) {
   const t = useTranslations('terrain');
+  const { user } = useAuth();
   const { isOnline, syncState, refreshQueue, triggerQueueFlush } = useOperatorSync();
 
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
@@ -176,6 +180,7 @@ export function InspectionPhotosSection({
 
     setCaptureError(null);
     setCompressing(true);
+    onCompressingChange?.(true);
 
     const remainingSlots = MAX_INSPECTION_PHOTOS - totalPhotoCount;
     const filesToProcess = fileList.slice(0, remainingSlots);
@@ -185,6 +190,7 @@ export function InspectionPhotosSection({
       for (const file of filesToProcess) {
         const compressed = await compressImageFile(file);
         await enqueuePhoto({
+          operatorUid: user?.uid,
           inspectionId,
           ownerId,
           boatId,
@@ -227,6 +233,7 @@ export function InspectionPhotosSection({
       }
     } finally {
       setCompressing(false);
+      onCompressingChange?.(false);
     }
   };
 

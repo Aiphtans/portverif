@@ -655,7 +655,7 @@
       "titleFallback": "Inspection report",
       "boatUnknown": "Linked vessel",
       "publishedAtLabel": "Published date & time",
-      "publishedAtFormatted": "Published date & time: {date}",
+      "publishedAtFormatted": "Published date & time: <strong>{date}</strong>",
       "typeLabel": "Inspection type",
       "portLabel": "Marina",
       "vesselSpecsLabel": "Vessel & plan",
@@ -819,7 +819,7 @@
     },
     "planTiers": {
       "mensuel": "Monthly Plan",
-      "bimensuel": "Bi-weekly Serenity Plan",
+      "bimensuel": "Bi-monthly Serenity Plan",
       "hebdomadaire": "Weekly Plan",
       "ponctuel_bms": "BMS / Storm Ad-hoc"
     },
@@ -1012,6 +1012,7 @@
         "button": "Publish report",
         "otherOperatorReadOnly": "This draft belongs to another operator: read-only view.",
         "blockedOffline": "Cannot publish offline: reconnect to the network before publishing.",
+        "blockedCompressing": "Photo compression in progress: please wait a moment before publishing.",
         "blockedPendingPhotos": "Publishing blocked: {count, plural, one {# queued photo must finish uploading} other {# queued photos must finish uploading}} to Cloud Storage first.",
         "blockedTooManyPhotos": "Publishing blocked: maximum limit of 30 photos exceeded.",
         "confirmTitle": "Confirm final publication?",

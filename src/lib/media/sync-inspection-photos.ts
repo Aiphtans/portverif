@@ -139,6 +139,7 @@ export async function syncPendingInspectionPhotos(options?: {
     return activeLoopPromise;
   }
 
+  const operatorUid = auth.currentUser.uid;
   const db = getFirebaseDb();
   const storage = getFirebaseStorage();
   const store = options?.store;
@@ -158,6 +159,7 @@ export async function syncPendingInspectionPhotos(options?: {
 
         if (shouldDrainAll) {
           const passResult = await flushQueue({
+            operatorUid,
             store,
             excludeIds: failedIdsInCycle,
             uploadPhoto: async (record) => uploadPhotoToStorage(storage, record),
@@ -171,6 +173,7 @@ export async function syncPendingInspectionPhotos(options?: {
           for (const targetInspectionId of targetsSnapshot) {
             const passResult = await flushQueue({
               inspectionId: targetInspectionId,
+              operatorUid,
               store,
               excludeIds: failedIdsInCycle,
               uploadPhoto: async (record) => uploadPhotoToStorage(storage, record),
@@ -184,7 +187,7 @@ export async function syncPendingInspectionPhotos(options?: {
         }
 
         // Vérifie si de nouvelles photos non encore tentées sont apparues pendant l'envoi
-        const nextPending = await listPendingPhotos(undefined, store);
+        const nextPending = await listPendingPhotos(undefined, store, operatorUid);
         const hasFreshPending = nextPending.some(
           (record) => !failedIdsInCycle.has(record.id),
         );
@@ -199,7 +202,11 @@ export async function syncPendingInspectionPhotos(options?: {
       rescanRequested = false;
     }
 
-    const remainingList = await listPendingPhotos(options?.inspectionId, store);
+    const remainingList = await listPendingPhotos(
+      options?.inspectionId,
+      store,
+      operatorUid,
+    );
     return {
       uploaded: totalUploaded,
       failed: failedIdsInCycle.size,
