@@ -11,49 +11,54 @@ export const portGalliceJuanLesPins: PortSeoData = {
     lng: 7.1195,
   },
   seo: {
-    title: 'Conciergerie & vérification bateau à Port Gallice (Juan-les-Pins)',
+    title: 'Suivi bateau & hivernage à Port Gallice (Juan-les-Pins)',
     description:
-      'Suivi visuel au port, contrôle après coup de vent et rapports illustrés pour les plaisanciers amarrés à Port Gallice, Juan-les-Pins.',
+      'Constats visuels horodatés à Port Gallice (Juan-les-Pins) : suivi d’hivernage, rondes post-libeccio, humidité cabine et relevé visuel des batteries.',
     keywords: [
       'Port Gallice Juan-les-Pins',
-      'surveillance bateau Juan-les-Pins',
-      'conciergerie nautique Cap d Antibes',
-      'vérification bateau Port Gallice',
+      'surveillance bateau Port Gallice',
+      'hivernage bateau Juan-les-Pins',
+      'conciergerie nautique Cap d’Antibes',
+      'vérification bateau 06160',
+      'contrôle après coup de vent Juan-les-Pins',
     ],
   },
-  heroTitle: 'Surveillance visuelle & conciergerie à Port Gallice (Juan-les-Pins)',
+  heroTitle: 'Surveillance visuelle & suivi d’hivernage à Port Gallice (Juan-les-Pins)',
   heroSummary:
-    'Rondes régulières sur votre place de port à Juan-les-Pins pour prévenir les aléas d’amarrage, d’humidité ou de coupure électrique pendant votre absence.',
+    'Rondes dédiées aux propriétaires non-résidents amarrés au Cap d’Antibes : constats visuels horodatés durant l’hivernage prolongé, contrôle des amarres après les coups de vent d’Ouest/Sud-Ouest et suivi illustré de l’intérieur accessible.',
   weatherExposure:
-    'Sensibilité aux vents d’Ouest à Sud-Ouest (libeccio) et aux entrées de houle dans la baie de Juan-les-Pins.',
+    'Protégé naturellement par le Cap d’Antibes face aux vents de secteur Est, Port Gallice reste exposé aux coups de vent et à la houle de secteur Ouest à Sud-Ouest (libeccio) entrant dans la baie de Juan-les-Pins, ainsi qu’aux pluies d’hiver et dépôts salins.',
   nauticalSpecifics: [
-    'Port situé côté ouest du Cap d’Antibes, exposé différemment des bassins orientés Est.',
-    'Surveillance attentive des pendilles, amarres de pointe et protections contre le frottement lors des coups de Sud-Ouest.',
-    'Suivi de l’aération cabine et des tauds face à l’ensoleillement et aux embruns salins.',
+    'Bassin très fréquenté pour l’hivernage prolongé de bateaux appartenant à des propriétaires non-résidents nécessitant une veille régulière à distance.',
+    'Abri naturel offert par le Cap d’Antibes face au secteur Est, mais vigilance marquée lors des coups de vent et trains de houle de secteur Ouest / Sud-Ouest (libeccio).',
+    'Suivi attentif de l’humidité intérieure, de l’aération cabine et de toute trace visible d’infiltration autour des capots, hublots et vaigrages.',
+    'Contrôle du branchement à quai et relevé visuel des batteries au tableau si accessible : chaque visite reste un constat visuel horodaté, sans valeur d’expertise maritime ni de contrôle réglementaire.',
   ],
   priorityCheckpoints: [
-    'Contrôle des amarres de quai et des pendilles sous tension',
-    'Vérification des pare-battages et de l’écartement vis-à-vis du quai',
-    'Inspection visuelle des capots, hublots et évacuations de cockpit',
-    'Contrôle du branchement 230V et des fonds de cale accessibles',
+    'Tension et état des amarres de pointe, gardes et pendilles, avec contrôle du ragage après coup d’Ouest / Sud-Ouest',
+    'Positionnement, maintien et protection offerte par les pare-battages le long du poste d’amarrage',
+    'Inspection extérieure des tauds d’hivernage, capots, hublots et dégagement des dalots de cockpit',
+    'Contrôle visuel de l’humidité intérieure, des traces d’infiltration, des fonds de cale accessibles et aération de la cabine',
+    'Vérification de la prise de quai 230V et relevé visuel des tensions ou voyants batteries au tableau (si accessible)',
   ],
   postBmsDelay:
-    'Sous 24 h ouvrées après la levée du BMS, selon les conditions d’accès portuaire.',
+    'À titre indicatif, sous 24 h ouvrées après la levée du BMS, selon les conditions météo et d’accès aux pannes.',
   faq: [
     {
-      question: 'Pourquoi faire surveiller un bateau amarré à Port Gallice ?',
+      question: 'Quelles conditions surveille-t-on à Port Gallice durant l’hivernage ?',
       answer:
-        'Un contrôle régulier permet de repérer rapidement une amarre détendue, un pare-battage déplacé après une houle de Sud-Ouest, une anomalie de branchement à quai ou une trace d’infiltration d’eau.',
+        'Bien que naturellement abrité du secteur Est par le Cap d’Antibes, Port Gallice demande une vigilance marquée lors des coups de vent et de la houle de secteur Ouest à Sud-Ouest (libeccio). Pour les propriétaires non-résidents en hivernage prolongé, nos rondes contrôlent notamment les pendilles, aussières, pare-battages, tauds et évacuations d’eau.',
     },
     {
-      question: 'Les visites remplacent-elles une expertise maritime ?',
+      question: 'Comment sont suivis l’humidité cabine et les batteries à Port Gallice ?',
       answer:
-        'Non. PortVerif réalise des constats visuels documentés et horodatés. En cas d’anomalie nécessitant une intervention mécanique, électrique ou une expertise, nous vous alertons pour décider de la suite à donner.',
+        'Lorsque l’accès intérieur est confié selon un protocole cloisonné, l’opérateur assure l’aération de la cabine, vérifie l’absence d’humidité excessive ou de traces visibles d’infiltration (hublots, capots, fonds de cale accessibles) et relève visuellement l’état des batteries au tableau de bord si celui-ci est accessible.',
     },
     {
-      question: 'Comment confier l’accès au ponton ou aux clés du navire ?',
+      question:
+        'Les rondes PortVerif remplacent-elles une expertise maritime ou un contrôle réglementaire ?',
       answer:
-        'Les consignes d’accès et références de clés sont collectées séparément après validation du devis et conservées de manière cloisonnée, strictement réservée aux opérateurs autorisés.',
+        'Non. Les interventions PortVerif à Port Gallice sont strictement des constats visuels horodatés illustrés par photos, visant à informer le propriétaire à distance. Elles ne constituent ni une expertise maritime, ni un diagnostic technique, ni un contrôle réglementaire ; en cas d’anomalie observée, vous décidez de l’intervention professionnelle à engager.',
     },
   ],
   neighboringSlugs: ['port-vauban-antibes', 'marina-baie-des-anges'],
