@@ -12,40 +12,51 @@ service firebase.storage {
     }
 
     function isAdmin() {
-      return isVerifiedUser() && request.auth.token.role == 'admin';
+      return isVerifiedUser()
+        && ('role' in request.auth.token)
+        && request.auth.token.role == 'admin';
     }
 
     function isOperator() {
       return isVerifiedUser()
+        && ('role' in request.auth.token)
         && (request.auth.token.role == 'admin'
             || request.auth.token.role == 'operator');
     }
 
-    function isVerifiedOwner(ownerId) {
-      return isVerifiedUser() && request.auth.uid == ownerId;
+    function isValidInspectionImage(res) {
+      return res != null
+        && res.size <= 5 * 1024 * 1024
+        && res.contentType.matches('image/(jpeg|webp|png)');
     }
 
-    // Photos d'inspection : lectures limitées au propriétaire du bateau et aux opérateurs
+    function isValidPublicAsset(res) {
+      return res != null
+        && res.size <= 5 * 1024 * 1024
+        && res.contentType.matches('image/(jpeg|webp|png|svg\\+xml)');
+    }
+
+    // Photos d'inspection :
+    // - Lecture directe Storage réservée aux opérateurs et administrateurs vérifiés.
+    //   Les propriétaires consultent les photos de leurs rapports publiés exclusivement via
+    //   URLs signées temporaires générées côté serveur (après vérification status == 'published'),
+    //   empêchant toute fuite des brouillons ou listage direct client.
+    // - Création d'objet nouveau (`resource == null`) autorisée aux opérateurs (sans écrasement ni suppression).
     match /inspections/{ownerId}/{boatId}/{inspectionId}/{fileName} {
-      allow read: if isOperator() || isVerifiedOwner(ownerId);
+      allow read: if isOperator();
 
-      // Création limitée aux opérateurs (sans écrasement d'une preuve déjà déposée)
-      allow create: if isOperator()
-        && request.resource.size <= 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|webp|png)');
+      allow create: if ((isOperator() && resource == null) || isAdmin())
+        && isValidInspectionImage(request.resource);
 
-      allow update, delete: if isAdmin()
-        && (request.method == 'delete'
-            || (request.resource.size <= 5 * 1024 * 1024
-                && request.resource.contentType.matches('image/(jpeg|webp|png)')));
+      allow update: if isAdmin() && isValidInspectionImage(request.resource);
+      allow delete: if isAdmin();
     }
 
     // Visuels publics de la vitrine (photos des ports, illustrations non sensibles)
     match /public/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin()
-        && request.resource.size <= 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|webp|png|svg\\+xml)');
+      allow create, update: if isAdmin() && isValidPublicAsset(request.resource);
+      allow delete: if isAdmin();
     }
 
     // Refus par défaut

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "siteName": "PortVerif",
-    "titleDefault": "PortVerif — Conciergerie et vérification technique nautique (Antibes – Nice)",
+    "titleDefault": "PortVerif — Conciergerie & vérification visuelle nautique (Antibes – Nice)",
     "titleTemplate": "%s | PortVerif",
     "description": "Surveillance visuelle au port, rondes pré/post-BMS et comptes rendus photographiques horodatés pour propriétaires de bateaux entre Antibes et Nice."
   },
@@ -14,6 +14,7 @@
     "visualDisclaimer": "Les visites PortVerif sont des constats visuels horodatés et ne constituent ni une expertise maritime, ni un diagnostic technique, ni un contrôle réglementaire."
   },
   "nav": {
+    "skipToContent": "Aller au contenu principal",
     "ariaLabel": "Navigation principale",
     "home": "Accueil",
     "ports": "Ports",
@@ -22,8 +23,8 @@
     "languageSwitcher": {
       "label": "Sélecteur de langue",
       "switchTo": {
-        "fr": "FR — Français",
-        "en": "EN — Anglais"
+        "fr": "Français",
+        "en": "English"
       }
     }
   },
@@ -44,7 +45,7 @@
   },
   "home": {
     "metadata": {
-      "title": "Conciergerie & vérification technique nautique entre Antibes et Nice",
+      "title": "Conciergerie & suivi bateau entre Antibes et Nice",
       "description": "Surveillance visuelle au port, rondes pré/post-BMS et comptes rendus photographiques horodatés entre Port Vauban (Antibes) et Port Lympia (Nice)."
     },
     "jsonLd": {
@@ -52,7 +53,7 @@
     },
     "hero": {
       "portsBadge": "Antibes · Juan-les-Pins · Villeneuve-Loubet · Saint-Laurent-du-Var · Nice",
-      "title": "Conciergerie & vérification technique nautique entre Antibes et Nice",
+      "title": "Conciergerie & vérification visuelle nautique entre Antibes et Nice",
       "signature": "La sérénité au port, toute l’année.",
       "description": "Pour les propriétaires non-résidents : rondes visuelles périodiques ou après coup de vent (BMS), suivies d’un compte rendu photographique horodaté. Chaque visite est un constat visuel structuré, et non une expertise technique ou réglementaire.",
       "ctaQuote": "Demander un devis",
@@ -223,6 +224,7 @@
     "loadingFallback": "Chargement du formulaire de devis..."
   },
   "quoteForm": {
+    "requiredLegend": "Champs obligatoires",
     "frequencyLabels": {
       "mensuel": "Mensuelle (1 visite / mois)",
       "bimensuel": "Bimensuelle Sérénité (2 visites / mois)",
@@ -278,7 +280,21 @@
       "turnstileRequired": "Veuillez valider la vérification anti-spam Cloudflare Turnstile avant de soumettre la demande.",
       "turnstileFailed": "La vérification anti-spam a rencontré un problème. Veuillez réessayer.",
       "submitFailed": "Impossible d’enregistrer votre demande pour le moment.",
-      "networkError": "Erreur réseau lors de l’envoi de votre demande. Veuillez vérifier votre connexion et réessayer."
+      "networkError": "Erreur réseau lors de l’envoi de votre demande. Veuillez vérifier votre connexion et réessayer.",
+      "api": {
+        "UNSUPPORTED_CONTENT_TYPE": "Format de requête invalide (JSON requis).",
+        "PAYLOAD_TOO_LARGE": "Le formulaire envoyé dépasse la taille maximale autorisée (16 Ko).",
+        "INVALID_BODY": "Impossible de lire les données envoyées. Veuillez réessayer.",
+        "RATE_LIMITED": "Trop de demandes envoyées récemment. Veuillez patienter avant de réessayer.",
+        "INVALID_JSON": "Les données envoyées sont mal formées.",
+        "VALIDATION_ERROR": "Certains champs du formulaire sont invalides.",
+        "REQUEST_REJECTED": "Votre demande a été rejetée par la protection anti-bot.",
+        "TURNSTILE_UNCONFIGURED": "La protection anti-spam du serveur n’est pas configurée.",
+        "TURNSTILE_FAILED": "Échec de la vérification anti-spam Turnstile.",
+        "TURNSTILE_INVALID": "Jeton anti-spam invalide ou expiré. Veuillez réessayer.",
+        "TURNSTILE_UNAVAILABLE": "Le service de vérification anti-spam est temporairement indisponible.",
+        "INTERNAL_ERROR": "Une erreur est survenue lors de l’enregistrement de votre demande."
+      }
     },
     "success": {
       "badge": "Demande enregistrée",

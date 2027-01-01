@@ -10,6 +10,7 @@ import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import { CANONICAL_PORT_SLUGS, getAllPorts, getPortBySlug } from '@/data/ports';
 import { config as proxyConfig } from '@/proxy';
+import { routing } from '@/i18n/routing';
 import { buildSeoAlternates, resolveLocalizedPath } from '@/lib/seo/alternates';
 import { SITE_URL } from '@/lib/site';
 
@@ -149,11 +150,11 @@ describe('Sitemap, Robots et Matcher src/proxy.ts', () => {
     }
   });
 
-  it('configure robots() pour autoriser /fr/ et /en/ et bloquer les zones privées et API', () => {
+  it('configure robots() pour autoriser les pages publiques et bloquer les zones privées et API', () => {
     const config = robots();
     const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
 
-    expect(rule?.allow).toEqual(['/fr/', '/en/']);
+    expect(rule?.allow).toBe('/');
     expect(rule?.disallow).toEqual([
       '/api/',
       '/*/dashboard',
@@ -164,11 +165,14 @@ describe('Sitemap, Robots et Matcher src/proxy.ts', () => {
     expect(config.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
   });
 
-  it('exclut /api/quotes, fichiers techniques et extensions dans le matcher de src/proxy.ts', () => {
+  it('désactive alternateLinks HTTP conflictuel et exclut strictement /api sans bloquer /api-guide', () => {
+    expect(routing.alternateLinks).toBe(false);
+
     const pattern = proxyConfig.matcher[0];
     expect(pattern).toBeTypeOf('string');
     const regex = new RegExp(`^${pattern}$`);
 
+    expect(regex.test('/api')).toBe(false);
     expect(regex.test('/api/quotes')).toBe(false);
     expect(regex.test('/api/notifications')).toBe(false);
     expect(regex.test('/_next/static/chunk.js')).toBe(false);
@@ -178,6 +182,7 @@ describe('Sitemap, Robots et Matcher src/proxy.ts', () => {
     expect(regex.test('/manifest.webmanifest')).toBe(false);
     expect(regex.test('/favicon.ico')).toBe(false);
 
+    expect(regex.test('/api-guide')).toBe(true);
     expect(regex.test('/')).toBe(true);
     expect(regex.test('/fr')).toBe(true);
     expect(regex.test('/en/marinas/port-vauban-antibes')).toBe(true);

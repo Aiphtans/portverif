@@ -60,7 +60,7 @@ export default async function HomePage({ params }: HomePageProps) {
     name: SITE_NAME,
     url: getLocalizedUrl(locale, '/'),
     inLanguage: locale,
-    availableLanguage: ['French', 'English'],
+    knowsLanguage: ['fr', 'en'],
     description: tHome('jsonLd.description'),
     address: {
       '@type': 'PostalAddress',
@@ -96,13 +96,13 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href="/devis"
-              className="inline-flex items-center justify-center rounded-lg bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
+              className="inline-flex items-center justify-center rounded-lg border border-white/25 bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
             >
               {tHome('hero.ctaQuote')}
             </Link>
             <Link
               href="/tarifs"
-              className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
             >
               {tHome('hero.ctaPricing')}
             </Link>
@@ -171,7 +171,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="mt-8 rounded-2xl border border-slate-200 bg-pearl-grey p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
               <div>
-                <p className="text-sm font-bold text-ocean-navy">
+                <p className="text-sm font-semibold text-ocean-navy">
                   {tHome('sampleReport.cardTitle')}
                 </p>
                 <p className="text-xs text-slate-600">{tHome('sampleReport.cardSubtitle')}</p>
@@ -224,7 +224,7 @@ export default async function HomePage({ params }: HomePageProps) {
               key={stepKey}
               className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-ocean-navy text-sm font-bold text-turquoise">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-ocean-navy text-sm font-semibold text-turquoise">
                 {tHome(`process.steps.${stepKey}.number`)}
               </span>
               <h3 className="mt-4 text-lg font-bold text-ocean-navy">

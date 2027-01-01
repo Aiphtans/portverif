@@ -11,7 +11,7 @@ export const marinaBaieDesAngesEn: PortSeoData = {
     lng: 7.1372,
   },
   seo: {
-    title: 'Yacht Watch Marina Baie des Anges | Villeneuve-Loubet',
+    title: 'Yacht Watch Marina Baie des Anges — Villeneuve-Loubet',
     description:
       'Request a visual boat check in Villeneuve-Loubet at Marina Baie des Anges: 230V shore power, mooring lines, cabin airing & post-gale photo reports.',
     keywords: [

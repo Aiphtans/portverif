@@ -14,6 +14,7 @@
     "visualDisclaimer": "PortVerif visits are timestamped visual inspection reports and do not constitute a marine survey, technical diagnostics, or a statutory safety inspection."
   },
   "nav": {
+    "skipToContent": "Skip to main content",
     "ariaLabel": "Main navigation",
     "home": "Home",
     "ports": "Marinas",
@@ -22,8 +23,8 @@
     "languageSwitcher": {
       "label": "Language switcher",
       "switchTo": {
-        "fr": "FR — French",
-        "en": "EN — English"
+        "fr": "Français",
+        "en": "English"
       }
     }
   },
@@ -44,7 +45,7 @@
   },
   "home": {
     "metadata": {
-      "title": "Yacht Watch & Marina Concierge on the French Riviera (Antibes to Nice)",
+      "title": "Yacht Watch & Marina Concierge, Antibes to Nice",
       "description": "Visual boat checks at the marina, pre/post-gale checks (BMS), and timestamped photographic reports from Port Vauban (Antibes) to Port Lympia (Nice)."
     },
     "jsonLd": {
@@ -153,7 +154,7 @@
     },
     "checkpointsSection": {
       "title": "Priority check points",
-      "postBmsLabel": "Indicative post-gale (BMS) timeframe"
+      "postBmsLabel": "Indicative post-storm / gale warning (BMS) timeframe"
     },
     "faqSection": {
       "title": "Frequently asked questions — {portName}"
@@ -223,11 +224,12 @@
     "loadingFallback": "Loading quote form..."
   },
   "quoteForm": {
+    "requiredLegend": "Required fields",
     "frequencyLabels": {
       "mensuel": "Monthly (1 boat check / month)",
       "bimensuel": "Bi-monthly Serenity (2 boat checks / month)",
       "hebdomadaire": "Weekly (1 boat check / week)",
-      "ponctuel_bms": "One-off / Storm / gale check (BMS)"
+      "ponctuel_bms": "One-off / Gale check (BMS)"
     },
     "fields": {
       "fullName": {
@@ -278,7 +280,21 @@
       "turnstileRequired": "Please complete the Cloudflare Turnstile anti-spam check before submitting your request.",
       "turnstileFailed": "Anti-spam verification encountered an error. Please try again.",
       "submitFailed": "Unable to save your request right now.",
-      "networkError": "Network error while sending your request. Please check your connection and try again."
+      "networkError": "Network error while sending your request. Please check your connection and try again.",
+      "api": {
+        "UNSUPPORTED_CONTENT_TYPE": "Invalid request format (application/json required).",
+        "PAYLOAD_TOO_LARGE": "Submitted request exceeds the maximum allowed size (16 KB).",
+        "INVALID_BODY": "Unable to read submitted form data. Please try again.",
+        "RATE_LIMITED": "Too many requests sent recently. Please wait before trying again.",
+        "INVALID_JSON": "Submitted request payload is malformed.",
+        "VALIDATION_ERROR": "Some form fields are invalid.",
+        "REQUEST_REJECTED": "Your request was rejected by anti-bot protection.",
+        "TURNSTILE_UNCONFIGURED": "Server anti-spam protection is not configured.",
+        "TURNSTILE_FAILED": "Cloudflare Turnstile anti-spam verification failed.",
+        "TURNSTILE_INVALID": "Anti-spam token is invalid or expired. Please try again.",
+        "TURNSTILE_UNAVAILABLE": "The anti-spam verification service is temporarily unavailable.",
+        "INTERNAL_ERROR": "An error occurred while saving your quote request."
+      }
     },
     "success": {
       "badge": "Request received",

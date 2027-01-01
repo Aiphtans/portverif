@@ -228,7 +228,7 @@ beforeAll(async () => {
       rules: readFileSync(resolve(process.cwd(), 'firestore.rules'), 'utf8'),
     },
   });
-});
+}, 30_000);
 
 beforeEach(async () => {
   await testEnv.clearFirestore();
@@ -236,7 +236,9 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await testEnv.cleanup();
+  if (testEnv) {
+    await testEnv.cleanup();
+  }
 });
 
 describe('1. Ports (catalogue SEO public)', () => {
@@ -314,6 +316,32 @@ describe('2. Users (profils et anti-élévation de privilège)', () => {
       }),
     );
   });
+
+  it('contrôle la création de profil users/{uid} (email du jeton requis, anti-injection de role)', async () => {
+    const baseNewProfile = {
+      email: 'owner2@exemple.fr',
+      displayName: 'Claire Martin',
+      phone: '+33622334455',
+      preferredChannel: 'email',
+      locale: 'en',
+      createdAt: NOW,
+      updatedAt: NOW,
+    };
+
+    await assertSucceeds(setDoc(doc(getOwner2Db(), 'users/owner-2'), baseNewProfile));
+    await assertFails(
+      setDoc(doc(getOwner2Db(), 'users/owner-2-bad-email'), {
+        ...baseNewProfile,
+        email: 'autre@exemple.fr',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getOwner2Db(), 'users/owner-2-role'), {
+        ...baseNewProfile,
+        role: 'admin',
+      }),
+    );
+  });
 });
 
 describe('3. Boats & secrets physiques (private_access)', () => {
@@ -326,6 +354,23 @@ describe('3. Boats & secrets physiques (private_access)', () => {
   it('refuse la lecture croisée et le listage global des bateaux par un client', async () => {
     await assertFails(getDoc(doc(getOwner2Db(), 'boats/boat-1')));
     await assertFails(getDocs(collection(getOwner1Db(), 'boats')));
+  });
+
+  it('interdit toute écriture sur boats par un propriétaire ou un opérateur', async () => {
+    await assertFails(
+      updateDoc(doc(getOwner1Db(), 'boats/boat-1'), { name: 'Pirate' }),
+    );
+    await assertFails(
+      updateDoc(doc(getOperatorDb(), 'boats/boat-1'), { berthZone: 'Quai Ouest' }),
+    );
+    await assertFails(
+      setDoc(doc(getOperatorDb(), 'boats/boat-op'), {
+        ownerId: 'owner-1',
+        name: 'Test',
+        createdAt: NOW,
+        updatedAt: NOW,
+      }),
+    );
   });
 
   it('isole strictement private_access/secrets (opérateur lecture seule, admin écriture, client refusé)', async () => {
@@ -529,6 +574,52 @@ describe('4. Inspections (visibilité, immutabilité et correctifs)', () => {
         reason: 'Complément',
         note: 'Chargeur remplacé.',
         createdAt: NOW,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getAdminDb(), 'inspections/insp-published/amendments/amend-spoof'), {
+        authorId: 'autre-admin',
+        reason: 'Complément',
+        note: 'Auteur usurpé',
+        createdAt: NOW,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getAdminDb(), 'inspections/insp-published/amendments/amend-too-long'), {
+        authorId: 'admin-1',
+        reason: 'r'.repeat(201),
+        note: 'Raison trop longue',
+        createdAt: NOW,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getOperatorDb(), 'inspections/insp-oversized-summary'), {
+        boatId: 'boat-1',
+        ownerId: 'owner-1',
+        portId: 'port-vauban-antibes',
+        operatorId: 'op-1',
+        type: 'routine',
+        status: 'draft',
+        overallStatus: 'ok',
+        summary: 's'.repeat(5001),
+        createdAt: NOW,
+        updatedAt: NOW,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(getOperatorDb(), 'inspections/insp-oversized-photos'), {
+        boatId: 'boat-1',
+        ownerId: 'owner-1',
+        portId: 'port-vauban-antibes',
+        operatorId: 'op-1',
+        type: 'routine',
+        status: 'draft',
+        overallStatus: 'ok',
+        photos: Array.from({ length: 31 }, (_, idx) => ({
+          storagePath: `inspections/owner-1/boat-1/insp-oversized-photos/p-${idx}.jpg`,
+        })),
+        createdAt: NOW,
+        updatedAt: NOW,
       }),
     );
     await assertFails(

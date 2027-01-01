@@ -2,9 +2,9 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/lib/firebase/admin';
-import { quoteServerSchema } from '@/lib/schemas/quote';
+import { createQuoteSchemas, type QuoteApiErrorCode } from '@/lib/schemas/quote';
 import { checkRateLimit } from '@/lib/security/rate-limit';
-import { COLLECTIONS } from '@/types/domain';
+import { COLLECTIONS, type SupportedLocale } from '@/types/domain';
 
 export const runtime = 'nodejs';
 
@@ -19,22 +19,116 @@ interface TurnstileVerifyResponse {
   readonly 'error-codes'?: readonly string[];
 }
 
+const API_ERROR_MESSAGES: Readonly<
+  Record<SupportedLocale, Readonly<Record<QuoteApiErrorCode, string>>>
+> = {
+  fr: {
+    UNSUPPORTED_CONTENT_TYPE: 'Content-Type application/json requis.',
+    PAYLOAD_TOO_LARGE: 'Corps de requête trop volumineux (max 16 Ko).',
+    INVALID_BODY: 'Impossible de lire le corps de la requête.',
+    RATE_LIMITED:
+      'Trop de demandes envoyées récemment. Veuillez patienter avant de réessayer.',
+    INVALID_JSON: 'Le corps de la requête doit être un objet JSON valide.',
+    VALIDATION_ERROR: 'Certains champs du formulaire sont invalides.',
+    REQUEST_REJECTED: 'Requête rejetée.',
+    TURNSTILE_UNCONFIGURED: 'La protection anti-spam du serveur n’est pas configurée.',
+    TURNSTILE_FAILED: 'Échec de la vérification anti-spam Turnstile.',
+    TURNSTILE_INVALID: 'Jeton anti-spam invalide ou expiré. Veuillez réessayer.',
+    TURNSTILE_UNAVAILABLE:
+      'Le service de vérification anti-spam est temporairement indisponible.',
+    INTERNAL_ERROR:
+      'Une erreur est survenue lors de l’enregistrement de votre demande.',
+  },
+  en: {
+    UNSUPPORTED_CONTENT_TYPE: 'Content-Type application/json is required.',
+    PAYLOAD_TOO_LARGE: 'Request body is too large (max 16 KB).',
+    INVALID_BODY: 'Unable to read request body.',
+    RATE_LIMITED: 'Too many requests sent recently. Please wait before trying again.',
+    INVALID_JSON: 'Request body must be a valid JSON object.',
+    VALIDATION_ERROR: 'Some form fields are invalid.',
+    REQUEST_REJECTED: 'Request rejected.',
+    TURNSTILE_UNCONFIGURED: 'Server anti-spam protection is not configured.',
+    TURNSTILE_FAILED: 'Cloudflare Turnstile anti-spam verification failed.',
+    TURNSTILE_INVALID: 'Anti-spam token is invalid or expired. Please try again.',
+    TURNSTILE_UNAVAILABLE:
+      'The anti-spam verification service is temporarily unavailable.',
+    INTERNAL_ERROR: 'An error occurred while saving your quote request.',
+  },
+};
+
+function apiError(
+  locale: SupportedLocale,
+  errorCode: QuoteApiErrorCode,
+  status: number,
+  extra?: {
+    readonly fieldErrors?: Record<string, string[] | undefined>;
+    readonly headers?: Record<string, string>;
+  },
+): NextResponse {
+  return NextResponse.json(
+    {
+      ok: false,
+      errorCode,
+      error: API_ERROR_MESSAGES[locale][errorCode],
+      ...(extra?.fieldErrors ? { fieldErrors: extra.fieldErrors } : {}),
+    },
+    {
+      status,
+      ...(extra?.headers ? { headers: extra.headers } : {}),
+    },
+  );
+}
+
+function detectLocaleFromHeader(request: Request): SupportedLocale {
+  const acceptLanguage = request.headers.get('accept-language')?.toLowerCase() ?? '';
+  const primary = acceptLanguage.split(',')[0]?.trim() ?? '';
+  return primary.startsWith('en') ? 'en' : 'fr';
+}
+
+function resolveRequestLocale(
+  rawRecord: Record<string, unknown>,
+  headerLocale: SupportedLocale,
+): SupportedLocale {
+  if (rawRecord.locale === 'en' || rawRecord.locale === 'fr') {
+    return rawRecord.locale;
+  }
+  return headerLocale;
+}
+
+function getSafeErrorMeta(err: unknown): { name: string; code?: string } {
+  if (err instanceof Error) {
+    const withCode = err as Error & { code?: unknown };
+    return {
+      name: err.name,
+      ...(typeof withCode.code === 'string' || typeof withCode.code === 'number'
+        ? { code: String(withCode.code) }
+        : {}),
+    };
+  }
+  return { name: 'UnknownError' };
+}
+
 /**
- * Extrait l'adresse IP la plus fiable côté serveur :
- * - En production derrière Cloudflare / proxy de bordure, `cf-connecting-ip` ou
- *   `x-real-ip` est injecté par le proxy.
+ * Extrait l'adresse IP client de façon résistante au spoofing :
+ * - Par défaut (Firebase App Hosting / Google Cloud Load Balancing), `cf-connecting-ip`
+ *   et `x-real-ip` sont ignorés tant que `TRUST_CLOUDFLARE_HEADERS` / `TRUST_X_REAL_IP`
+ *   ne sont pas explicitement activés côté serveur.
  * - Pour `x-forwarded-for`, l'entrée la plus à droite est ajoutée par le dernier
- *   proxy de confiance, évitant le spoofing de l'entrée la plus à gauche.
+ *   proxy d'infrastructure de confiance.
  */
 function extractClientIp(request: Request): string {
-  const cfIp = request.headers.get('cf-connecting-ip')?.trim();
-  if (cfIp) {
-    return cfIp;
+  if (process.env.TRUST_CLOUDFLARE_HEADERS === 'true') {
+    const cfIp = request.headers.get('cf-connecting-ip')?.trim();
+    if (cfIp) {
+      return cfIp;
+    }
   }
 
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  if (realIp) {
-    return realIp;
+  if (process.env.TRUST_X_REAL_IP === 'true') {
+    const realIp = request.headers.get('x-real-ip')?.trim();
+    if (realIp) {
+      return realIp;
+    }
   }
 
   const forwardedFor = request.headers.get('x-forwarded-for');
@@ -114,7 +208,7 @@ async function verifyTurnstileToken(
   token: string,
   secretKey: string,
   remoteIp: string,
-): Promise<{ ok: true } | { ok: false; status: 403 | 503; error: string }> {
+): Promise<{ ok: true } | { ok: false; status: 403 | 503; errorCode: QuoteApiErrorCode }> {
   const params = new URLSearchParams({
     secret: secretKey,
     response: token,
@@ -135,10 +229,13 @@ async function verifyTurnstileToken(
     });
 
     if (!response.ok) {
+      console.error('[api/quotes] turnstile HTTP failure', {
+        status: response.status,
+      });
       return {
         ok: false,
         status: 403,
-        error: 'Échec de la vérification anti-spam Turnstile.',
+        errorCode: 'TURNSTILE_FAILED',
       };
     }
 
@@ -147,51 +244,42 @@ async function verifyTurnstileToken(
       return {
         ok: false,
         status: 403,
-        error: 'Jeton anti-spam invalide ou expiré. Veuillez réessayer.',
+        errorCode: 'TURNSTILE_INVALID',
       };
     }
 
     return { ok: true };
-  } catch {
+  } catch (err) {
+    console.error('[api/quotes] turnstile verification request failed', getSafeErrorMeta(err));
     return {
       ok: false,
       status: 503,
-      error: 'Le service de vérification anti-spam est temporairement indisponible.',
+      errorCode: 'TURNSTILE_UNAVAILABLE',
     };
   }
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const headerLocale = detectLocaleFromHeader(request);
+
   if (!isJsonContentType(request.headers.get('content-type'))) {
-    return NextResponse.json(
-      { ok: false, error: 'Content-Type application/json requis.' },
-      { status: 415 },
-    );
+    return apiError(headerLocale, 'UNSUPPORTED_CONTENT_TYPE', 415);
   }
 
   const contentLengthHeader = request.headers.get('content-length');
   if (contentLengthHeader) {
     const declaredLength = Number(contentLengthHeader);
     if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { ok: false, error: 'Corps de requête trop volumineux (max 16 Ko).' },
-        { status: 413 },
-      );
+      return apiError(headerLocale, 'PAYLOAD_TOO_LARGE', 413);
     }
   }
 
   const readResult = await readTextWithLimit(request, MAX_BODY_BYTES);
   if (!readResult.ok) {
     if (readResult.status === 413) {
-      return NextResponse.json(
-        { ok: false, error: 'Corps de requête trop volumineux (max 16 Ko).' },
-        { status: 413 },
-      );
+      return apiError(headerLocale, 'PAYLOAD_TOO_LARGE', 413);
     }
-    return NextResponse.json(
-      { ok: false, error: 'Impossible de lire le corps de la requête.' },
-      { status: 400 },
-    );
+    return apiError(headerLocale, 'INVALID_BODY', 400);
   }
 
   const clientIp = extractClientIp(request);
@@ -201,67 +289,44 @@ export async function POST(request: Request): Promise<NextResponse> {
   });
 
   if (!rateLimit.allowed) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'Trop de demandes envoyées récemment. Veuillez patienter avant de réessayer.',
+    return apiError(headerLocale, 'RATE_LIMITED', 429, {
+      headers: {
+        'Retry-After': String(rateLimit.retryAfterSeconds),
       },
-      {
-        status: 429,
-        headers: {
-          'Retry-After': String(rateLimit.retryAfterSeconds),
-        },
-      },
-    );
+    });
   }
 
   let parsedJson: unknown;
   try {
     parsedJson = JSON.parse(readResult.text);
   } catch {
-    return NextResponse.json(
-      { ok: false, error: 'Corps JSON invalide.' },
-      { status: 400 },
-    );
+    return apiError(headerLocale, 'INVALID_JSON', 400);
   }
 
   if (typeof parsedJson !== 'object' || parsedJson === null || Array.isArray(parsedJson)) {
-    return NextResponse.json(
-      { ok: false, error: 'Le corps JSON doit être un objet.' },
-      { status: 400 },
-    );
+    return apiError(headerLocale, 'INVALID_JSON', 400);
   }
 
   const rawRecord = parsedJson as Record<string, unknown>;
+  const responseLocale = resolveRequestLocale(rawRecord, headerLocale);
+
   if (typeof rawRecord.website === 'string' && rawRecord.website.trim().length > 0) {
-    return NextResponse.json(
-      { ok: false, error: 'Requête rejetée.' },
-      { status: 400 },
-    );
+    return apiError(responseLocale, 'REQUEST_REJECTED', 400);
   }
 
-  const validation = quoteServerSchema.safeParse(rawRecord);
+  const { quoteServerSchema: localizedServerSchema } = createQuoteSchemas(responseLocale);
+  const validation = localizedServerSchema.safeParse(rawRecord);
   if (!validation.success) {
     const flattened = z.flattenError(validation.error);
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'Certains champs du formulaire sont invalides.',
-        fieldErrors: flattened.fieldErrors,
-      },
-      { status: 400 },
-    );
+    return apiError(responseLocale, 'VALIDATION_ERROR', 400, {
+      fieldErrors: flattened.fieldErrors,
+    });
   }
 
   const turnstileSecretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!turnstileSecretKey) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'La protection anti-spam du serveur n’est pas configurée.',
-      },
-      { status: 503 },
-    );
+    console.error('[api/quotes] TURNSTILE_SECRET_KEY missing');
+    return apiError(responseLocale, 'TURNSTILE_UNCONFIGURED', 503);
   }
 
   const turnstileResult = await verifyTurnstileToken(
@@ -271,10 +336,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   );
 
   if (!turnstileResult.ok) {
-    return NextResponse.json(
-      { ok: false, error: turnstileResult.error },
-      { status: turnstileResult.status },
-    );
+    return apiError(responseLocale, turnstileResult.errorCode, turnstileResult.status);
   }
 
   const {
@@ -308,13 +370,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const docRef = await getAdminDb().collection(COLLECTIONS.quotes).add(firestorePayload);
     return NextResponse.json({ ok: true, quoteId: docRef.id }, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'Une erreur est survenue lors de l’enregistrement de votre demande.',
-      },
-      { status: 500 },
-    );
+  } catch (err) {
+    console.error('[api/quotes] firestore write failed', getSafeErrorMeta(err));
+    return apiError(responseLocale, 'INTERNAL_ERROR', 500);
   }
 }

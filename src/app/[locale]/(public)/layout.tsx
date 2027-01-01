@@ -1,5 +1,5 @@
 import { hasLocale } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PublicFooter } from '@/components/public/PublicFooter';
@@ -19,11 +19,20 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
   }
 
   setRequestLocale(locale);
+  const tNav = await getTranslations({ locale, namespace: 'nav' });
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ocean-navy focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-turquoise"
+      >
+        {tNav('skipToContent')}
+      </a>
       <PublicHeader locale={locale} />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1">
+        {children}
+      </main>
       <PublicFooter locale={locale} />
     </>
   );

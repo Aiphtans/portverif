@@ -64,14 +64,16 @@ export function LanguageSwitcher() {
     >
       {routing.locales.map((targetLocale) => {
         const isActive = locale === targetLocale;
+        const targetLabel = t(`switchTo.${targetLocale}`);
 
         return (
           <button
             key={targetLocale}
             type="button"
             lang={targetLocale}
-            aria-current={isActive ? 'true' : undefined}
-            title={t(`switchTo.${targetLocale}`)}
+            aria-label={targetLabel}
+            aria-pressed={isActive}
+            title={targetLabel}
             onClick={() => handleLocaleChange(targetLocale)}
             className={`min-h-8 min-w-9 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible ${
               isActive

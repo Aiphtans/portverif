@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:rules": "npx firebase-tools emulators:exec --only firestore \"npx vitest run tests/security/firestore.rules.test.ts\""
+    "test:unit": "vitest run tests/unit/",
+    "test:rules": "npx firebase-tools emulators:exec --only firestore,storage \"npx vitest run tests/security/\""
   },
   "dependencies": {
     "firebase": "^13.5.1",

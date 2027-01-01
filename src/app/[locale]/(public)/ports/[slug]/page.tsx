@@ -46,7 +46,6 @@ export async function generateMetadata({ params }: PortPageProps): Promise<Metad
   return {
     title: port.seo.title,
     description: port.seo.description,
-    keywords: [...port.seo.keywords],
     ...buildSeoAlternates(locale, '/ports/[slug]', port.slug),
   };
 }
@@ -120,11 +119,17 @@ export default async function PortDetailPage({ params }: PortPageProps) {
       <section className="bg-ocean-navy text-white">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
           <nav aria-label={t('breadcrumbs.ariaLabel')} className="text-xs text-slate-300">
-            <Link href="/" className="hover:text-turquoise">
+            <Link
+              href="/"
+              className="hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+            >
               {t('breadcrumbs.home')}
             </Link>{' '}
             /{' '}
-            <Link href={{ pathname: '/', hash: 'ports' }} className="hover:text-turquoise">
+            <Link
+              href={{ pathname: '/', hash: 'ports' }}
+              className="hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+            >
               {t('breadcrumbs.ports')}
             </Link>{' '}
             / <span className="text-white">{port.name}</span>
@@ -141,13 +146,13 @@ export default async function PortDetailPage({ params }: PortPageProps) {
           <div className="mt-7 flex flex-wrap gap-4">
             <Link
               href={{ pathname: '/devis', query: { port: port.slug } }}
-              className="inline-flex items-center justify-center rounded-lg bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy"
+              className="inline-flex items-center justify-center rounded-lg border border-white/25 bg-riviera-blue-accessible px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-turquoise hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
             >
               {t('hero.ctaQuote', { portName: port.name })}
             </Link>
             <Link
               href="/tarifs"
-              className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
             >
               {t('hero.ctaPricing')}
             </Link>
@@ -233,7 +238,7 @@ export default async function PortDetailPage({ params }: PortPageProps) {
                 className="flex items-center justify-between rounded-xl border border-slate-200 bg-pearl-grey p-4 transition-colors hover:border-riviera-blue-accessible"
               >
                 <div>
-                  <p className="text-sm font-bold text-ocean-navy">{neighbor.name}</p>
+                  <p className="text-sm font-semibold text-ocean-navy">{neighbor.name}</p>
                   <p className="text-xs text-slate-600">
                     {neighbor.postalCode} {neighbor.city}
                   </p>

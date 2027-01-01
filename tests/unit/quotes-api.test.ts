@@ -136,10 +136,15 @@ describe('Schéma Zod de devis (quoteSchema & quoteServerSchema)', () => {
 describe('Route POST /api/quotes', () => {
   const originalTurnstileSecret = process.env.TURNSTILE_SECRET_KEY;
 
+  const originalTrustCloudflare = process.env.TRUST_CLOUDFLARE_HEADERS;
+  const originalTrustXRealIp = process.env.TRUST_X_REAL_IP;
+
   beforeEach(() => {
     resetRateLimitStore();
     vi.clearAllMocks();
     process.env.TURNSTILE_SECRET_KEY = 'test-turnstile-secret';
+    delete process.env.TRUST_CLOUDFLARE_HEADERS;
+    delete process.env.TRUST_X_REAL_IP;
     mockAdd.mockResolvedValue({ id: 'quote-created-123' });
   });
 
@@ -149,6 +154,16 @@ describe('Route POST /api/quotes', () => {
       delete process.env.TURNSTILE_SECRET_KEY;
     } else {
       process.env.TURNSTILE_SECRET_KEY = originalTurnstileSecret;
+    }
+    if (originalTrustCloudflare === undefined) {
+      delete process.env.TRUST_CLOUDFLARE_HEADERS;
+    } else {
+      process.env.TRUST_CLOUDFLARE_HEADERS = originalTrustCloudflare;
+    }
+    if (originalTrustXRealIp === undefined) {
+      delete process.env.TRUST_X_REAL_IP;
+    } else {
+      process.env.TRUST_X_REAL_IP = originalTrustXRealIp;
     }
   });
 
@@ -356,7 +371,7 @@ describe('Route POST /api/quotes', () => {
     expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
   });
 
-  it('extrait l’IP la plus à droite de x-forwarded-for (anti-spoofing) et priorise cf-connecting-ip', async () => {
+  it('extrait l’IP la plus à droite de x-forwarded-for, ignore cf-connecting-ip/x-real-ip spoofés par défaut, et les lit seulement si configuré', async () => {
     const mockFetch = vi.fn().mockImplementation(async () =>
       new Response(JSON.stringify({ success: true }), {
         status: 200,
@@ -365,25 +380,39 @@ describe('Route POST /api/quotes', () => {
     );
     vi.stubGlobal('fetch', mockFetch);
 
-    // 5 requêtes avec IP gauche spoofée différente mais IP droite proxy identique
+    // 5 requêtes avec IP gauche spoofée ET cf-connecting-ip / x-real-ip spoofés,
+    // mais même IP droite de proxy (198.51.100.99) : doivent partager le même seau.
     for (let i = 0; i < 5; i += 1) {
-      const res = await POST(
-        makeJsonRequest(
-          { ...VALID_QUOTE_INPUT, turnstileToken: `tok-${i}` },
-          { ip: `10.0.0.${i}, 198.51.100.99` },
-        ),
-      );
+      const req = new Request('http://localhost:3000/api/quotes', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'cf-connecting-ip': `192.0.2.${i}`,
+          'x-real-ip': `203.0.113.${i}`,
+          'x-forwarded-for': `10.0.0.${i}, 198.51.100.99`,
+        },
+        body: JSON.stringify({ ...VALID_QUOTE_INPUT, turnstileToken: `tok-${i}` }),
+      });
+      const res = await POST(req);
       expect(res.status).toBe(201);
     }
 
     const spoofingBlocked = await POST(
-      makeJsonRequest(
-        { ...VALID_QUOTE_INPUT, turnstileToken: 'tok-spoof' },
-        { ip: '10.0.0.250, 198.51.100.99' },
-      ),
+      new Request('http://localhost:3000/api/quotes', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'cf-connecting-ip': '192.0.2.250',
+          'x-real-ip': '203.0.113.250',
+          'x-forwarded-for': '10.0.0.250, 198.51.100.99',
+        },
+        body: JSON.stringify({ ...VALID_QUOTE_INPUT, turnstileToken: 'tok-spoof' }),
+      }),
     );
     expect(spoofingBlocked.status).toBe(429);
 
+    // Si TRUST_CLOUDFLARE_HEADERS=true est explicitement activé, cf-connecting-ip devient prioritaire
+    process.env.TRUST_CLOUDFLARE_HEADERS = 'true';
     const cfReq = new Request('http://localhost:3000/api/quotes', {
       method: 'POST',
       headers: {
@@ -400,6 +429,74 @@ describe('Route POST /api/quotes', () => {
       RequestInit,
     ];
     expect(String(verifyInit.body)).toContain('remoteip=203.0.113.55');
+  });
+
+  it('renvoie des codes errorCode et des erreurs localisées en anglais lorsque locale="en" ou Accept-Language: en', async () => {
+    const valRes = await POST(
+      makeJsonRequest(
+        { ...VALID_QUOTE_INPUT, locale: 'en', boatLengthMeters: 2, turnstileToken: 'tok-en' },
+        { ip: '198.51.100.61' },
+      ),
+    );
+    expect(valRes.status).toBe(400);
+    const valBody = (await valRes.json()) as {
+      errorCode?: string;
+      error?: string;
+      fieldErrors?: Record<string, string[]>;
+    };
+    expect(valBody.errorCode).toBe('VALIDATION_ERROR');
+    expect(valBody.error).toBe('Some form fields are invalid.');
+    expect(valBody.fieldErrors?.boatLengthMeters?.[0]).toContain('4 meters');
+
+    const mockFetchFail = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: false }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', mockFetchFail);
+
+    const tsRes = await POST(
+      makeJsonRequest(
+        { ...VALID_QUOTE_INPUT, locale: 'en', turnstileToken: 'tok-bad' },
+        { ip: '198.51.100.62' },
+      ),
+    );
+    expect(tsRes.status).toBe(403);
+    const tsBody = (await tsRes.json()) as { errorCode?: string; error?: string };
+    expect(tsBody.errorCode).toBe('TURNSTILE_INVALID');
+    expect(tsBody.error).toContain('Anti-spam token is invalid or expired');
+
+    delete process.env.TURNSTILE_SECRET_KEY;
+    const unconfRes = await POST(
+      makeJsonRequest(
+        { ...VALID_QUOTE_INPUT, locale: 'en', turnstileToken: 'tok-en' },
+        { ip: '198.51.100.63' },
+      ),
+    );
+    expect(unconfRes.status).toBe(503);
+    const unconfBody = (await unconfRes.json()) as { errorCode?: string; error?: string };
+    expect(unconfBody.errorCode).toBe('TURNSTILE_UNCONFIGURED');
+    expect(unconfBody.error).toContain('not configured');
+
+    for (let i = 0; i < 6; i += 1) {
+      const rateReq = new Request('http://localhost:3000/api/quotes', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'accept-language': 'en-US,en;q=0.9',
+          'x-forwarded-for': '198.51.100.64',
+        },
+        body: JSON.stringify({ ...VALID_QUOTE_INPUT, locale: 'en', turnstileToken: 'tok' }),
+      });
+      const r = await POST(rateReq);
+      if (i === 5) {
+        expect(r.status).toBe(429);
+        const rateBody = (await r.json()) as { errorCode?: string; error?: string };
+        expect(rateBody.errorCode).toBe('RATE_LIMITED');
+        expect(rateBody.error).toContain('Too many requests');
+      }
+    }
   });
 
   it('rejette un flux > 16 Ko même sans en-tête Content-Length (413)', async () => {

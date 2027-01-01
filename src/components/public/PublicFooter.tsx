@@ -54,7 +54,7 @@ export async function PublicFooter({ locale }: PublicFooterProps) {
               <li>
                 <Link
                   href="/tarifs"
-                  className="text-slate-200 transition-colors hover:text-turquoise"
+                  className="text-slate-200 transition-colors hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 >
                   {tFooter('links.pricing')}
                 </Link>
@@ -62,7 +62,7 @@ export async function PublicFooter({ locale }: PublicFooterProps) {
               <li>
                 <Link
                   href="/devis"
-                  className="text-slate-200 transition-colors hover:text-turquoise"
+                  className="text-slate-200 transition-colors hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 >
                   {tFooter('links.quote')}
                 </Link>
@@ -70,7 +70,7 @@ export async function PublicFooter({ locale }: PublicFooterProps) {
               <li>
                 <Link
                   href="/legal/mentions-legales"
-                  className="text-slate-200 transition-colors hover:text-turquoise"
+                  className="text-slate-200 transition-colors hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 >
                   {tFooter('links.legalNotice')}
                 </Link>
@@ -78,7 +78,7 @@ export async function PublicFooter({ locale }: PublicFooterProps) {
               <li>
                 <Link
                   href="/legal/cgv"
-                  className="text-slate-200 transition-colors hover:text-turquoise"
+                  className="text-slate-200 transition-colors hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 >
                   {tFooter('links.terms')}
                 </Link>
@@ -86,7 +86,7 @@ export async function PublicFooter({ locale }: PublicFooterProps) {
               <li>
                 <Link
                   href="/legal/confidentialite"
-                  className="text-slate-200 transition-colors hover:text-turquoise"
+                  className="text-slate-200 transition-colors hover:text-turquoise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 >
                   {tFooter('links.privacy')}
                 </Link>

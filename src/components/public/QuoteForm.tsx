@@ -7,7 +7,9 @@ import { z } from 'zod';
 import { CANONICAL_PORT_SLUGS, getAllPorts, isValidPortSlug } from '@/data/ports';
 import { Link } from '@/i18n/navigation';
 import {
+  QUOTE_API_ERROR_CODES,
   QUOTE_FREQUENCIES,
+  type QuoteApiErrorCode,
   type QuoteFrequencyValue,
 } from '@/lib/schemas/quote';
 import { TurnstileWidget } from './TurnstileWidget';
@@ -19,6 +21,7 @@ interface QuoteApiSuccessResponse {
 
 interface QuoteApiErrorResponse {
   readonly ok: false;
+  readonly errorCode?: string;
   readonly error?: string;
   readonly fieldErrors?: Record<string, readonly string[] | undefined>;
 }
@@ -27,8 +30,18 @@ type FieldErrors = Partial<Record<string, readonly string[]>>;
 
 const CLIENT_PHONE_REGEX = /^\+?[0-9][0-9 .-]{6,18}[0-9]$/;
 
+const FIELD_INPUT_CLASSES =
+  'mt-1.5 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-anthracite placeholder:text-slate-600 focus:border-riviera-blue-accessible focus:outline-transparent focus:ring-2 focus:ring-riviera-blue-accessible/20';
+
 function isValidFrequency(value: string): value is QuoteFrequencyValue {
   return (QUOTE_FREQUENCIES as readonly string[]).includes(value);
+}
+
+function isKnownApiErrorCode(value: unknown): value is QuoteApiErrorCode {
+  return (
+    typeof value === 'string' &&
+    (QUOTE_API_ERROR_CODES as readonly string[]).includes(value)
+  );
 }
 
 function getFirstError(fieldErrors: FieldErrors, field: string): string | undefined {
@@ -213,7 +226,10 @@ export function QuoteForm() {
         const errorBody = body as QuoteApiErrorResponse;
         setFieldErrors(errorBody.fieldErrors ?? {});
         setStatus('error');
-        setGlobalError(errorBody.error ?? t('errors.submitFailed'));
+        const resolvedError = isKnownApiErrorCode(errorBody.errorCode)
+          ? t(`errors.api.${errorBody.errorCode}`)
+          : (errorBody.error ?? t('errors.submitFailed'));
+        setGlobalError(resolvedError);
         setTurnstileToken('');
         setTurnstileResetKey((prev) => prev + 1);
         return;
@@ -251,13 +267,13 @@ export function QuoteForm() {
           <button
             type="button"
             onClick={resetForm}
-            className="rounded-lg bg-ocean-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible"
+            className="rounded-lg bg-ocean-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
           >
             {t('success.newRequest')}
           </button>
           <Link
             href="/"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-anthracite transition-colors hover:bg-pearl-grey"
+            className="rounded-lg border border-slate-500 bg-white px-4 py-2.5 text-sm font-semibold text-anthracite transition-colors hover:bg-pearl-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
           >
             {t('success.backHome')}
           </Link>
@@ -266,12 +282,22 @@ export function QuoteForm() {
     );
   }
 
+  const messageError = getFirstError(fieldErrors, 'message');
+  const messageDescribedBy = messageError ? 'err-message hint-message' : 'hint-message';
+
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
       className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
     >
+      <p className="text-xs font-medium text-slate-600">
+        <span className="text-red-700" aria-hidden="true">
+          *{' '}
+        </span>
+        {t('requiredLegend')}
+      </p>
+
       {globalError ? (
         <div
           role="alert"
@@ -284,7 +310,7 @@ export function QuoteForm() {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="quote-fullName" className="block text-sm font-semibold text-ocean-navy">
-            {t('fields.fullName.label')} <span className="text-red-600">*</span>
+            {t('fields.fullName.label')} <span className="text-red-700">*</span>
           </label>
           <input
             id="quote-fullName"
@@ -296,7 +322,7 @@ export function QuoteForm() {
             onChange={(e) => setFullName(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'fullName'))}
             aria-describedby={getFirstError(fieldErrors, 'fullName') ? 'err-fullName' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+            className={FIELD_INPUT_CLASSES}
             placeholder={t('fields.fullName.placeholder')}
           />
           {getFirstError(fieldErrors, 'fullName') ? (
@@ -308,7 +334,7 @@ export function QuoteForm() {
 
         <div>
           <label htmlFor="quote-email" className="block text-sm font-semibold text-ocean-navy">
-            {t('fields.email.label')} <span className="text-red-600">*</span>
+            {t('fields.email.label')} <span className="text-red-700">*</span>
           </label>
           <input
             id="quote-email"
@@ -320,7 +346,7 @@ export function QuoteForm() {
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'email'))}
             aria-describedby={getFirstError(fieldErrors, 'email') ? 'err-email' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+            className={FIELD_INPUT_CLASSES}
             placeholder={t('fields.email.placeholder')}
           />
           {getFirstError(fieldErrors, 'email') ? (
@@ -332,7 +358,7 @@ export function QuoteForm() {
 
         <div>
           <label htmlFor="quote-phone" className="block text-sm font-semibold text-ocean-navy">
-            {t('fields.phone.label')} <span className="text-red-600">*</span>
+            {t('fields.phone.label')} <span className="text-red-700">*</span>
           </label>
           <input
             id="quote-phone"
@@ -344,7 +370,7 @@ export function QuoteForm() {
             onChange={(e) => setPhone(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'phone'))}
             aria-describedby={getFirstError(fieldErrors, 'phone') ? 'err-phone' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+            className={FIELD_INPUT_CLASSES}
             placeholder={t('fields.phone.placeholder')}
           />
           {getFirstError(fieldErrors, 'phone') ? (
@@ -356,7 +382,7 @@ export function QuoteForm() {
 
         <div>
           <label htmlFor="quote-portId" className="block text-sm font-semibold text-ocean-navy">
-            {t('fields.portId.label')} <span className="text-red-600">*</span>
+            {t('fields.portId.label')} <span className="text-red-700">*</span>
           </label>
           <select
             id="quote-portId"
@@ -366,7 +392,7 @@ export function QuoteForm() {
             onChange={(e) => setPortId(e.target.value)}
             aria-invalid={Boolean(getFirstError(fieldErrors, 'portId'))}
             aria-describedby={getFirstError(fieldErrors, 'portId') ? 'err-portId' : undefined}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+            className={FIELD_INPUT_CLASSES}
           >
             <option value="">{t('fields.portId.placeholder')}</option>
             {ports.map((port) => (
@@ -387,7 +413,7 @@ export function QuoteForm() {
             htmlFor="quote-boatLengthMeters"
             className="block text-sm font-semibold text-ocean-navy"
           >
-            {t('fields.boatLengthMeters.label')} <span className="text-red-600">*</span>
+            {t('fields.boatLengthMeters.label')} <span className="text-red-700">*</span>
           </label>
           <input
             id="quote-boatLengthMeters"
@@ -404,7 +430,7 @@ export function QuoteForm() {
             aria-describedby={
               getFirstError(fieldErrors, 'boatLengthMeters') ? 'err-boatLengthMeters' : undefined
             }
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+            className={FIELD_INPUT_CLASSES}
             placeholder={t('fields.boatLengthMeters.placeholder')}
           />
           {getFirstError(fieldErrors, 'boatLengthMeters') ? (
@@ -419,7 +445,7 @@ export function QuoteForm() {
             htmlFor="quote-desiredFrequency"
             className="block text-sm font-semibold text-ocean-navy"
           >
-            {t('fields.desiredFrequency.label')} <span className="text-red-600">*</span>
+            {t('fields.desiredFrequency.label')} <span className="text-red-700">*</span>
           </label>
           <select
             id="quote-desiredFrequency"
@@ -431,7 +457,7 @@ export function QuoteForm() {
             aria-describedby={
               getFirstError(fieldErrors, 'desiredFrequency') ? 'err-desiredFrequency' : undefined
             }
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+            className={FIELD_INPUT_CLASSES}
           >
             <option value="">{t('fields.desiredFrequency.placeholder')}</option>
             {QUOTE_FREQUENCIES.map((freq) => (
@@ -459,15 +485,17 @@ export function QuoteForm() {
           maxLength={1000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          aria-invalid={Boolean(getFirstError(fieldErrors, 'message'))}
-          aria-describedby={getFirstError(fieldErrors, 'message') ? 'err-message' : undefined}
-          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-anthracite focus:border-riviera-blue-accessible focus:outline-none focus:ring-2 focus:ring-riviera-blue-accessible/20"
+          aria-invalid={Boolean(messageError)}
+          aria-describedby={messageDescribedBy}
+          className={FIELD_INPUT_CLASSES}
           placeholder={t('fields.message.placeholder')}
         />
-        <p className="mt-1 text-xs text-slate-500">{t('fields.message.securityHint')}</p>
-        {getFirstError(fieldErrors, 'message') ? (
+        <p id="hint-message" className="mt-1 text-xs text-slate-600">
+          {t('fields.message.securityHint')}
+        </p>
+        {messageError ? (
           <p id="err-message" className="mt-1.5 text-xs font-medium text-red-700">
-            {getFirstError(fieldErrors, 'message')}
+            {messageError}
           </p>
         ) : null}
       </div>
@@ -487,32 +515,34 @@ export function QuoteForm() {
       </div>
 
       <div>
-        <div className="flex items-start gap-3">
-          <input
-            id="quote-consentRgpd"
-            name="consentRgpd"
-            type="checkbox"
-            required
-            checked={consentRgpd}
-            onChange={(e) => setConsentRgpd(e.target.checked)}
-            aria-invalid={Boolean(getFirstError(fieldErrors, 'consentRgpd'))}
-            aria-describedby={
-              getFirstError(fieldErrors, 'consentRgpd') ? 'err-consentRgpd' : undefined
-            }
-            className="mt-1 h-4 w-4 rounded border-slate-300 text-ocean-navy focus:ring-riviera-blue-accessible"
-          />
+        <div className="flex items-start gap-2">
+          <span className="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center">
+            <input
+              id="quote-consentRgpd"
+              name="consentRgpd"
+              type="checkbox"
+              required
+              checked={consentRgpd}
+              onChange={(e) => setConsentRgpd(e.target.checked)}
+              aria-invalid={Boolean(getFirstError(fieldErrors, 'consentRgpd'))}
+              aria-describedby={
+                getFirstError(fieldErrors, 'consentRgpd') ? 'err-consentRgpd' : undefined
+              }
+              className="h-5 w-5 rounded border border-slate-500 accent-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible focus:ring-2 focus:ring-riviera-blue-accessible/30"
+            />
+          </span>
           <label htmlFor="quote-consentRgpd" className="text-sm leading-relaxed text-anthracite">
             {t.rich('fields.consentRgpd', {
               privacyLink: (chunks) => (
                 <Link
                   href="/legal/confidentialite"
-                  className="font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy"
+                  className="font-semibold text-riviera-blue-accessible underline hover:text-ocean-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible"
                 >
                   {chunks}
                 </Link>
               ),
             })}{' '}
-            <span className="text-red-600">*</span>
+            <span className="text-red-700">*</span>
           </label>
         </div>
         {getFirstError(fieldErrors, 'consentRgpd') ? (
@@ -535,7 +565,7 @@ export function QuoteForm() {
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-ocean-navy px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-ocean-navy px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-riviera-blue-accessible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riviera-blue-accessible disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === 'submitting' ? t('actions.submitting') : t('actions.submit')}
         </button>

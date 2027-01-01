@@ -105,17 +105,20 @@ export function TurnstileWidget({
       script.src = TURNSTILE_SCRIPT_SRC;
       script.async = true;
       script.defer = true;
-      script.addEventListener('load', renderWidget);
-      script.addEventListener('error', () => {
+      const handleScriptError = (): void => {
+        script.remove();
         if (!cancelled) {
           callbacksRef.current.onError();
         }
-      });
+      };
+      script.addEventListener('load', renderWidget);
+      script.addEventListener('error', handleScriptError);
       document.head.appendChild(script);
 
       return () => {
         cancelled = true;
         script.removeEventListener('load', renderWidget);
+        script.removeEventListener('error', handleScriptError);
         if (widgetIdRef.current && window.turnstile) {
           window.turnstile.remove(widgetIdRef.current);
           widgetIdRef.current = null;
@@ -141,7 +144,7 @@ export function TurnstileWidget({
   if (!siteKey) {
     return (
       <div
-        role="alert"
+        role="status"
         className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
       >
         {t.rich('unconfigured', {
