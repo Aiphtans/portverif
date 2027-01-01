@@ -12,6 +12,10 @@
   --font-heading: var(--font-montserrat), Montserrat, Arial, sans-serif;
 }
 
+html {
+  scroll-padding-top: 9.5rem;
+}
+
 body {
   background-color: var(--color-pearl-grey);
   color: var(--color-anthracite);

@@ -129,6 +129,16 @@ export type InspectionStatus = 'draft' | 'published' | 'archived';
 export type InspectionOverallStatus = 'ok' | 'watch' | 'urgent';
 export type ChecklistItemState = 'ok' | 'watch' | 'urgent' | 'na';
 
+export type InspectionChecklistKey =
+  | 'mooringLines'
+  | 'fenders'
+  | 'bilge'
+  | 'seacocks'
+  | 'shorePower'
+  | 'batteries'
+  | 'ventilation'
+  | 'deckSecurity';
+
 export interface ChecklistItem {
   state: ChecklistItemState;
   note?: string;
@@ -136,6 +146,7 @@ export interface ChecklistItem {
 
 export interface InspectionPhoto {
   storagePath: string;
+  category?: InspectionChecklistKey | 'general';
   caption?: string;
   takenAt?: FirestoreTimestamp;
   width?: number;

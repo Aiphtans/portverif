@@ -508,21 +508,292 @@
   "terrain": {
     "metadata": {
       "title": "Field Operator Workspace",
-      "description": "PortVerif internal field operator tool."
+      "description": "PortVerif internal field operator PWA: marina rounds, vessel sheets, offline checklists and compressed photo uploads."
     },
-    "eyebrow": "Field Tool",
-    "title": "PortVerif Field Workspace",
+    "boatMetadata": {
+      "title": "Vessel Sheet — Field Workspace",
+      "description": "Vessel details, audited pontoon access codes and starting an inspection round."
+    },
+    "inspectionMetadata": {
+      "title": "Inspection Round — Field Workspace",
+      "description": "8-point visual inspection checklist, compressed photos and final report publishing."
+    },
+    "eyebrow": "Field Operator PWA",
+    "title": "Marina Rounds",
     "welcome": "Signed in operator: {email}.",
     "roleBadge": "Active role: {role}",
-    "shellNoticeTitle": "Secure operator foundation active (Milestone 3A)",
-    "shellNoticeBody": "Your server role guard and audited berth access endpoint are active. Offline inspection checklists and field photo uploads arrive in Milestone 3C.",
     "backDashboard": "Go to owner dashboard",
+    "header": {
+      "subtitle": "Field Tool",
+      "ariaLabel": "Field operator navigation",
+      "allBoatsLink": "Rounds"
+    },
+    "sync": {
+      "online": "Online",
+      "offlineDraft": "Offline — draft saved locally",
+      "syncingPhotos": "{count, plural, one {Syncing # photo...} other {Syncing # photos...}}",
+      "errorRecoverable": "Upload failed — {count, plural, one {# photo queued} other {# photos queued}}",
+      "pendingHint": "{count, plural, one {# photo in local queue} other {# photos in local queue}}",
+      "syncNow": "Sync now",
+      "retry": "Retry",
+      "memoryCacheFallback": "Local browser storage is restricted: memory cache active in this tab.",
+      "firebaseUnconfigured": "Firebase client is not configured in this environment.",
+      "sessionExpiredTitle": "Local session expired",
+      "sessionExpiredBody": "Your Firebase client session has expired. Please sign in again to access vessels and rounds.",
+      "reconnectButton": "Sign in again",
+      "offlineInPlaceNotice": "Offline mode active: displaying cached vessel/round view without network reload.",
+      "backToToursButton": "Back to rounds"
+    },
     "forbidden": {
       "code": "403 Error",
       "title": "Access restricted to authorized operators",
       "description": "Your account does not hold the operator or administrator permissions required to access the field workspace.",
       "goDashboard": "Go to my owner dashboard",
       "backHome": "Back to home"
+    },
+    "list": {
+      "draftsTitle": "Drafts in progress",
+      "draftsEmpty": "No inspection drafts currently open for your operator account.",
+      "draftPendingPhotos": "{count, plural, one {# photo queued} other {# photos queued}}",
+      "resumeDraft": "Resume round",
+      "portsFilterLabel": "Filter by marina",
+      "allPorts": "All marinas",
+      "searchLabel": "Search by vessel, model or berth zone",
+      "searchPlaceholder": "Vessel name, model, quay...",
+      "clearSearch": "Clear",
+      "boatsTitle": "Active vessels",
+      "boatsEmpty": "No active vessels match this filter.",
+      "loadMore": "Load next 20",
+      "loadingMore": "Loading...",
+      "loading": "Loading vessels and open drafts...",
+      "loadError": "Unable to load the vessel list right now.",
+      "retryLoad": "Retry",
+      "berthZone": "Zone: {zone}",
+      "lengthValue": "{length} m",
+      "openBoat": "Open sheet"
+    },
+    "planTiers": {
+      "mensuel": "Monthly Plan",
+      "bimensuel": "Bi-weekly Serenity Plan",
+      "hebdomadaire": "Weekly Plan",
+      "ponctuel_bms": "BMS / Storm Ad-hoc"
+    },
+    "types": {
+      "routine": "Routine check",
+      "bms_pre": "Pre-gale check (BMS)",
+      "bms_post": "Post-gale check (BMS)",
+      "adhoc": "Ad-hoc visit"
+    },
+    "boatTypes": {
+      "sailboat": "Sailing yacht",
+      "motorboat": "Motor yacht",
+      "catamaran": "Catamaran",
+      "rib": "RIB",
+      "other": "Other vessel"
+    },
+    "overallStatus": {
+      "ok": "All clear",
+      "watch": "Watch",
+      "urgent": "Urgent"
+    },
+    "checklistStates": {
+      "ok": "OK",
+      "watch": "Watch",
+      "urgent": "Urgent",
+      "na": "N/A"
+    },
+    "checklist": {
+      "mooringLines": {
+        "label": "Mooring lines & lazy lines",
+        "hint": "Line tension, chafe protection, knots and bow/stern springs."
+      },
+      "fenders": {
+        "label": "Fenders",
+        "hint": "Positioning, inflation and topside protection."
+      },
+      "bilge": {
+        "label": "Bilge compartments",
+        "hint": "Check for water or fuel traces and bilge pump state."
+      },
+      "seacocks": {
+        "label": "Seacocks & thru-hulls",
+        "hint": "Accessible visual check, no active weeping or leaks."
+      },
+      "shorePower": {
+        "label": "230V shore power",
+        "hint": "Cable connected, pedestal energized, no heat damage."
+      },
+      "batteries": {
+        "label": "Battery bank",
+        "hint": "Charger active and panel voltage if accessible."
+      },
+      "ventilation": {
+        "label": "Ventilation & humidity",
+        "hint": "Dorade/vents open, cabin condensation, unusual odors."
+      },
+      "deckSecurity": {
+        "label": "Deck & security / intrusion",
+        "hint": "Hatches secured, covers, locks and overall deck state."
+      }
+    },
+    "photoCategories": {
+      "general": "General overview"
+    },
+    "boat": {
+      "backToList": "Back to rounds",
+      "eyebrow": "Vessel sheet",
+      "loading": "Loading vessel sheet...",
+      "notFoundTitle": "Vessel not found",
+      "notFoundBody": "This vessel does not exist or is not yet available in your local cache.",
+      "specsTitle": "Vessel specifications",
+      "specPort": "Home marina",
+      "specModel": "Model",
+      "specType": "Type",
+      "specLength": "Length",
+      "specBerthZone": "Berth zone",
+      "specPlanTier": "Plan",
+      "none": "Not provided",
+      "privateAccess": {
+        "title": "Physical access & pontoon codes",
+        "auditedNotice": "Every view is timestamped and logged in audit records on the server. Auto-hides after 60 seconds.",
+        "showButton": "Reveal pontoon access codes",
+        "loadingButton": "Fetching securely...",
+        "hideButton": "Hide codes",
+        "countdown": "Auto-hide in {seconds} s",
+        "berthNumber": "Exact berth",
+        "pontoonCode": "Pontoon / gate code",
+        "keyCustodyRef": "Key custody ref",
+        "alarmNotes": "Alarm / isolator notes",
+        "emptyValue": "None recorded",
+        "offlineError": "Cannot view codes offline: an active connection is required to log audited access.",
+        "notFoundError": "No private access record found for this vessel.",
+        "forbiddenError": "Access denied. Please verify your operator session.",
+        "genericError": "Error retrieving private access codes."
+      },
+      "startInspection": {
+        "title": "Start an inspection round",
+        "subtitle": "Creates an immediate draft (saved locally if signal drops along the pontoon).",
+        "typeLabel": "Inspection type",
+        "weatherLabel": "Observed weather conditions (optional)",
+        "weatherPlaceholder": "E.g. East wind 18 kts, light basin swell, overcast",
+        "startButton": "Start round",
+        "startingButton": "Creating draft...",
+        "startError": "Unable to start an inspection round for this vessel."
+      }
+    },
+    "inspection": {
+      "backToList": "Rounds",
+      "backToBoat": "Vessel sheet",
+      "loading": "Loading inspection round...",
+      "notFoundTitle": "Inspection not found",
+      "notFoundBody": "This inspection does not exist or is not yet available in your local cache.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published (immutable)",
+        "archived": "Archived"
+      },
+      "saveStatus": {
+        "saved": "Synced with server",
+        "savedOffline": "Saved locally (sync pending)",
+        "saving": "Saving...",
+        "error": "Local save error"
+      },
+      "publishedNoticeTitle": "Report published and locked",
+      "publishedNoticeBody": "This visual report is immutable for evidentiary integrity. Only an administrator may append a post-publication amendment below.",
+      "archivedNoticeBody": "This archived report is read-only.",
+      "metaBoat": "Vessel",
+      "metaPort": "Marina",
+      "metaType": "Round type",
+      "metaUpdated": "Last updated",
+      "metaPublishedAt": "Published at",
+      "weather": {
+        "title": "Local weather conditions",
+        "placeholder": "Wind, swell, recent rain, visibility on the pontoon...",
+        "empty": "No weather conditions recorded."
+      },
+      "checklistSection": {
+        "title": "Visual checklist (8 points)",
+        "subtitle": "One-handed field entry. Statuses remain editable while the round is in draft.",
+        "markRemainingOk": "Mark remaining OK",
+        "addPhotoForItem": "Photo",
+        "addPhotoAria": "Add photo for {item}",
+        "noteLabel": "Note for {item}",
+        "notePlaceholder": "Short observation (optional)...",
+        "overallTitle": "Overall report status",
+        "overallHintAuto": "Automatically derived from the 8 checklist items (editable).",
+        "overallHintManual": "Manually overridden by operator.",
+        "autoBadge": "Auto",
+        "manualBadge": "Manual",
+        "recalculate": "Recalculate"
+      },
+      "summarySection": {
+        "title": "Overall visit summary",
+        "placeholder": "Concise summary for the owner (visual observations only, not a marine survey).",
+        "charCount": "{count} / {max} chars",
+        "empty": "No summary recorded."
+      },
+      "photosSection": {
+        "title": "Compressed field photos",
+        "subtitle": "Auto-compressed <= 1600 px (EXIF stripped) before offline queue & secure upload.",
+        "counter": "{count} / {max} max",
+        "maxReached": "Maximum of 30 photos reached for this inspection.",
+        "categoryLabel": "Checklist point",
+        "captionLabel": "Short caption (optional)",
+        "captionPlaceholder": "E.g. Minor chafing on starboard bow line",
+        "captureCameraButton": "Take photo",
+        "pickGalleryButton": "From gallery",
+        "compressing": "Compressing and queuing...",
+        "syncNow": "Sync now ({count})",
+        "syncingNow": "Uploading...",
+        "offlineBanner": "Offline: photos remain safely stored in local IndexedDB until signal returns.",
+        "pendingBadge": "Pending offline",
+        "uploadingBadge": "Uploading...",
+        "errorBadge": "Upload error",
+        "uploadedBadge": "Uploaded",
+        "unitKb": "KB",
+        "loadingPreview": "Loading preview...",
+        "removePending": "Remove",
+        "removeConfirm": "Remove this queued photo?",
+        "confirmRemoveAction": "Confirm",
+        "cancelRemoveAction": "Cancel",
+        "empty": "No photos attached to this round yet.",
+        "previewUnavailable": "Preview unavailable offline",
+        "errTooLarge": "Photo still exceeds 5 MB after compression.",
+        "errUnsupported": "Unsupported image format.",
+        "errGeneric": "Unable to process this photo."
+      },
+      "publish": {
+        "sectionTitle": "Final publishing",
+        "button": "Publish report",
+        "otherOperatorReadOnly": "This draft belongs to another operator: read-only view.",
+        "blockedOffline": "Cannot publish offline: reconnect to the network before publishing.",
+        "blockedPendingPhotos": "Publishing blocked: {count, plural, one {# queued photo must finish uploading} other {# queued photos must finish uploading}} to Cloud Storage first.",
+        "blockedTooManyPhotos": "Publishing blocked: maximum limit of 30 photos exceeded.",
+        "confirmTitle": "Confirm final publication?",
+        "confirmBody": "Once published, this report becomes strictly immutable and visible to the boat owner:",
+        "confirmBullet1": "Checklist items, summary and photos can no longer be edited or deleted.",
+        "confirmBullet2": "Only an administrator can append a timestamped amendment below the report.",
+        "confirmButton": "Confirm and publish",
+        "publishing": "Publishing...",
+        "cancelButton": "Return to draft",
+        "errorGeneric": "Unable to publish this report. Check your connection and try again."
+      },
+      "amendments": {
+        "title": "Post-publication amendments",
+        "loadError": "Unable to load post-publication amendments right now.",
+        "empty": "No amendments recorded after publication.",
+        "authorLabel": "Author: {authorId}",
+        "reasonLabel": "Amendment reason (required, max 200 chars)",
+        "reasonPlaceholder": "E.g. Clarification following harbour master call",
+        "noteLabel": "Amendment details (required, max 2000 chars)",
+        "notePlaceholder": "Factual clarification appended without altering the original report...",
+        "submitButton": "Append amendment",
+        "submittingButton": "Saving...",
+        "success": "Amendment appended to report.",
+        "errorGeneric": "Unable to save amendment.",
+        "validationError": "Please enter both a valid reason and amendment details.",
+        "adminOnlyHint": "Only an administrator account can append an amendment to a published report."
+      }
     }
   }
 }

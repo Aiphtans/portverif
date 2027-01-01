@@ -43,6 +43,14 @@ export const routing = defineRouting({
       fr: '/terrain',
       en: '/terrain',
     },
+    '/terrain/boats/[boatId]': {
+      fr: '/terrain/boats/[boatId]',
+      en: '/terrain/boats/[boatId]',
+    },
+    '/terrain/inspections/[inspectionId]': {
+      fr: '/terrain/inspections/[inspectionId]',
+      en: '/terrain/inspections/[inspectionId]',
+    },
   },
 });
 

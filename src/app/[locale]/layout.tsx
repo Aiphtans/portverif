@@ -50,6 +50,14 @@ export async function generateMetadata({
       template: t('titleTemplate'),
     },
     description: t('description'),
+    icons: {
+      apple: '/icons/apple-touch-icon.png',
+    },
+    appleWebApp: {
+      capable: true,
+      title: 'PortVerif Terrain',
+      statusBarStyle: 'default',
+    },
   };
 }
 

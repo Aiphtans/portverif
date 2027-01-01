@@ -508,21 +508,292 @@
   "terrain": {
     "metadata": {
       "title": "Espace Opérateur Terrain",
-      "description": "Outil interne opérateur PortVerif."
+      "description": "Outil interne opérateur PortVerif : tournées pontons, fiches bateaux, contrôles et photos hors-ligne."
     },
-    "eyebrow": "Outil Opérateur",
-    "title": "Espace Terrain PortVerif",
+    "boatMetadata": {
+      "title": "Fiche bateau — Espace Terrain",
+      "description": "Détails du navire, accès ponton audité et démarrage d’une ronde d’inspection."
+    },
+    "inspectionMetadata": {
+      "title": "Ronde d’inspection — Espace Terrain",
+      "description": "Saisie des 8 points de contrôle, photos compressées et publication du rapport."
+    },
+    "eyebrow": "PWA Opérateur Terrain",
+    "title": "Tournée des pontons",
     "welcome": "Opérateur connecté : {email}.",
     "roleBadge": "Rôle actif : {role}",
-    "shellNoticeTitle": "Socle opérateur sécurisé (Jalon 3A)",
-    "shellNoticeBody": "Votre rôle serveur et la journalisation d’accès aux codes ponton sont actifs. Les fiches de ronde hors-ligne et le dépôt de photos terrain seront déployés au Jalon 3C.",
     "backDashboard": "Aller à l’espace client",
+    "header": {
+      "subtitle": "Outil Terrain",
+      "ariaLabel": "Navigation opérateur terrain",
+      "allBoatsLink": "Tournée"
+    },
+    "sync": {
+      "online": "En ligne",
+      "offlineDraft": "Hors-ligne — brouillon sauvegardé localement",
+      "syncingPhotos": "{count, plural, one {Synchronisation # photo...} other {Synchronisation # photos...}}",
+      "errorRecoverable": "Échec d’envoi — {count, plural, one {# photo en attente} other {# photos en attente}}",
+      "pendingHint": "{count, plural, one {# photo en file locale} other {# photos en file locale}}",
+      "syncNow": "Synchroniser",
+      "retry": "Réessayer",
+      "memoryCacheFallback": "Stockage local restreint : cache mémoire utilisé sur cet onglet.",
+      "firebaseUnconfigured": "Firebase client non configuré dans cet environnement.",
+      "sessionExpiredTitle": "Session locale expirée",
+      "sessionExpiredBody": "Votre session Firebase client s’est déconnectée. Reconnectez-vous pour accéder aux bateaux et rondes.",
+      "reconnectButton": "Se reconnecter",
+      "offlineInPlaceNotice": "Mode hors-ligne actif : fiche affichée localement sans rechargement réseau.",
+      "backToToursButton": "Retour à la tournée"
+    },
     "forbidden": {
       "code": "Erreur 403",
       "title": "Accès réservé aux opérateurs habilités",
       "description": "Votre compte ne dispose pas des autorisations opérateur ou administrateur requises pour accéder à l’outil terrain.",
       "goDashboard": "Accéder à mon espace client",
       "backHome": "Retour à l’accueil"
+    },
+    "list": {
+      "draftsTitle": "Brouillons en cours",
+      "draftsEmpty": "Aucun brouillon en cours pour votre compte opérateur.",
+      "draftPendingPhotos": "{count, plural, one {# photo en attente} other {# photos en attente}}",
+      "resumeDraft": "Reprendre la ronde",
+      "portsFilterLabel": "Filtrer par port",
+      "allPorts": "Tous les ports",
+      "searchLabel": "Rechercher un bateau, modèle ou zone",
+      "searchPlaceholder": "Nom du bateau, modèle, quai...",
+      "clearSearch": "Effacer",
+      "boatsTitle": "Bateaux actifs",
+      "boatsEmpty": "Aucun bateau actif trouvé pour ce filtre.",
+      "loadMore": "Charger les 20 suivants",
+      "loadingMore": "Chargement...",
+      "loading": "Chargement des bateaux et brouillons...",
+      "loadError": "Impossible de charger la liste des bateaux pour le moment.",
+      "retryLoad": "Réessayer",
+      "berthZone": "Zone : {zone}",
+      "lengthValue": "{length} m",
+      "openBoat": "Ouvrir la fiche"
+    },
+    "planTiers": {
+      "mensuel": "Formule Mensuelle",
+      "bimensuel": "Formule Bimensuelle Sérénité",
+      "hebdomadaire": "Formule Hebdomadaire",
+      "ponctuel_bms": "Alerte BMS / Ponctuel"
+    },
+    "types": {
+      "routine": "Ronde routine",
+      "bms_pre": "Pré-BMS (alerte vent)",
+      "bms_post": "Post-BMS (après coup de vent)",
+      "adhoc": "Intervention ponctuelle"
+    },
+    "boatTypes": {
+      "sailboat": "Voilier",
+      "motorboat": "Bateau moteur",
+      "catamaran": "Catamaran",
+      "rib": "Semi-rigide",
+      "other": "Autre navire"
+    },
+    "overallStatus": {
+      "ok": "Conforme",
+      "watch": "À surveiller",
+      "urgent": "Urgent"
+    },
+    "checklistStates": {
+      "ok": "OK",
+      "watch": "À surveiller",
+      "urgent": "Urgent",
+      "na": "N/A"
+    },
+    "checklist": {
+      "mooringLines": {
+        "label": "Amarres & pendilles",
+        "hint": "Tension, ragage, nœuds et pointes avant/arrière."
+      },
+      "fenders": {
+        "label": "Pare-battages",
+        "hint": "Positionnement, gonflage et protection franc-bord."
+      },
+      "bilge": {
+        "label": "Fonds de cale",
+        "hint": "Absence d’eau ou d’hydrocarbures, pompe de cale."
+      },
+      "seacocks": {
+        "label": "Vannes & passe-coques",
+        "hint": "État visuel accessible, absence de suintement actif."
+      },
+      "shorePower": {
+        "label": "Prise de quai 230V",
+        "hint": "Câble raccordé, borne active, absence d’échauffement."
+      },
+      "batteries": {
+        "label": "Parc batteries",
+        "hint": "Chargeur actif, tension affichée au tableau si accessible."
+      },
+      "ventilation": {
+        "label": "Aération & humidité",
+        "hint": "Taquets d’aération, condensation intérieure, odeurs."
+      },
+      "deckSecurity": {
+        "label": "Pont & sécurité / effraction",
+        "hint": "Capots fermés, tauds, cadenas et aspect général du pont."
+      }
+    },
+    "photoCategories": {
+      "general": "Vue générale"
+    },
+    "boat": {
+      "backToList": "Retour à la tournée",
+      "eyebrow": "Fiche navire",
+      "loading": "Chargement de la fiche navire...",
+      "notFoundTitle": "Bateau introuvable",
+      "notFoundBody": "Ce bateau n’existe pas dans la base ou n’est pas disponible dans votre cache local.",
+      "specsTitle": "Caractéristiques",
+      "specPort": "Port d’attache",
+      "specModel": "Modèle",
+      "specType": "Type",
+      "specLength": "Longueur",
+      "specBerthZone": "Zone d’amarrage",
+      "specPlanTier": "Formule",
+      "none": "Non renseigné",
+      "privateAccess": {
+        "title": "Accès physique & codes ponton",
+        "auditedNotice": "Chaque consultation est horodatée et journalisée côté serveur. Masquage automatique après 60 secondes.",
+        "showButton": "Afficher les codes d’accès ponton",
+        "loadingButton": "Récupération sécurisée...",
+        "hideButton": "Masquer les codes",
+        "countdown": "Masquage auto dans {seconds} s",
+        "berthNumber": "Poste exact",
+        "pontoonCode": "Code ponton / portail",
+        "keyCustodyRef": "Référence clés",
+        "alarmNotes": "Consignes alarme / coupe-circuit",
+        "emptyValue": "Aucun renseignement",
+        "offlineError": "Impossible de consulter les codes hors-ligne : une connexion réseau est requise pour journaliser l’accès.",
+        "notFoundError": "Aucune fiche d’accès privé enregistrée pour ce bateau.",
+        "forbiddenError": "Accès refusé. Veuillez vérifier votre session opérateur.",
+        "genericError": "Erreur lors de la récupération des codes d’accès."
+      },
+      "startInspection": {
+        "title": "Démarrer une ronde",
+        "subtitle": "Crée un brouillon immédiat (sauvegardé hors-ligne si le réseau coupe sur le quai).",
+        "typeLabel": "Type de ronde",
+        "weatherLabel": "Contexte météo observé (optionnel)",
+        "weatherPlaceholder": "Ex. Vent Est 18 nds, clapot modéré au bassin, ciel couvert",
+        "startButton": "Démarrer la ronde",
+        "startingButton": "Création du brouillon...",
+        "startError": "Impossible de démarrer la ronde pour ce bateau."
+      }
+    },
+    "inspection": {
+      "backToList": "Tournée",
+      "backToBoat": "Fiche bateau",
+      "loading": "Chargement de la ronde...",
+      "notFoundTitle": "Ronde introuvable",
+      "notFoundBody": "Ce rapport n’existe pas ou n’est pas encore disponible dans votre cache local.",
+      "status": {
+        "draft": "Brouillon",
+        "published": "Publié (immuable)",
+        "archived": "Archivé"
+      },
+      "saveStatus": {
+        "saved": "Synchronisé avec le serveur",
+        "savedOffline": "Enregistré localement (synchro en attente)",
+        "saving": "Enregistrement...",
+        "error": "Erreur d’enregistrement local"
+      },
+      "publishedNoticeTitle": "Rapport publié et verrouillé",
+      "publishedNoticeBody": "Ce compte rendu visuel est immuable conformément au journal probant. Seul un administrateur peut ajouter un correctif ci-dessous.",
+      "archivedNoticeBody": "Ce rapport archivé est en lecture seule.",
+      "metaBoat": "Navire",
+      "metaPort": "Port",
+      "metaType": "Type de ronde",
+      "metaUpdated": "Dernière mise à jour",
+      "metaPublishedAt": "Publié le",
+      "weather": {
+        "title": "Contexte météo sur zone",
+        "placeholder": "Vent, houle, pluie récente, visibilité sur le ponton...",
+        "empty": "Aucun contexte météo saisi."
+      },
+      "checklistSection": {
+        "title": "Points de contrôle visuels (8 points)",
+        "subtitle": "Saisie rapide à une main. Les statuts restent modifiables tant que la ronde est en brouillon.",
+        "markRemainingOk": "Marquer les restants OK",
+        "addPhotoForItem": "Photo",
+        "addPhotoAria": "Ajouter une photo pour {item}",
+        "noteLabel": "Observation pour {item}",
+        "notePlaceholder": "Observation courte (optionnelle)...",
+        "overallTitle": "État global du rapport",
+        "overallHintAuto": "Calculé automatiquement depuis les 8 points de contrôle (modifiable).",
+        "overallHintManual": "Forcé manuellement par l’opérateur.",
+        "autoBadge": "Calcul auto",
+        "manualBadge": "Choix manuel",
+        "recalculate": "Recalculer"
+      },
+      "summarySection": {
+        "title": "Synthèse générale de visite",
+        "placeholder": "Résumé concis pour le propriétaire (observations visuelles uniquement, sans valeur d’expertise).",
+        "charCount": "{count} / {max} car.",
+        "empty": "Aucune synthèse saisie."
+      },
+      "photosSection": {
+        "title": "Photos terrain compressées",
+        "subtitle": "Compression automatique <= 1600 px (EXIF supprimés) avant file hors-ligne et envoi sécurisé.",
+        "counter": "{count} / {max} max",
+        "maxReached": "Limite de 30 photos atteinte pour cette ronde.",
+        "categoryLabel": "Point concerné",
+        "captionLabel": "Légende courte (optionnelle)",
+        "captionPlaceholder": "Ex. Ragage léger sur pointe tribord",
+        "captureCameraButton": "Prendre une photo",
+        "pickGalleryButton": "Depuis la galerie",
+        "compressing": "Compression et ajout en file...",
+        "syncNow": "Synchroniser ({count})",
+        "syncingNow": "Envoi en cours...",
+        "offlineBanner": "Hors-ligne : les photos restent en sécurité dans la file IndexedDB locale jusqu’au retour réseau.",
+        "pendingBadge": "En attente hors-ligne",
+        "uploadingBadge": "Envoi en cours...",
+        "errorBadge": "Erreur d’envoi",
+        "uploadedBadge": "Envoyée",
+        "unitKb": "Ko",
+        "loadingPreview": "Chargement aperçu...",
+        "removePending": "Supprimer",
+        "removeConfirm": "Retirer cette photo en attente ?",
+        "confirmRemoveAction": "Confirmer",
+        "cancelRemoveAction": "Annuler",
+        "empty": "Aucune photo jointe à cette ronde pour le moment.",
+        "previewUnavailable": "Aperçu indisponible hors-ligne",
+        "errTooLarge": "La photo dépasse encore 5 Mo après compression.",
+        "errUnsupported": "Format d’image non pris en charge.",
+        "errGeneric": "Impossible de traiter cette photo."
+      },
+      "publish": {
+        "sectionTitle": "Publication finale",
+        "button": "Publier le rapport",
+        "otherOperatorReadOnly": "Ce brouillon appartient à un autre opérateur : consultation en lecture seule.",
+        "blockedOffline": "Publication impossible hors-ligne : reconnectez-vous pour publier.",
+        "blockedPendingPhotos": "Publication bloquée : {count, plural, one {# photo en attente doit d’abord être envoyée} other {# photos en attente doivent d’abord être envoyées}} vers Cloud Storage.",
+        "blockedTooManyPhotos": "Publication bloquée : le maximum de 30 photos est dépassé.",
+        "confirmTitle": "Confirmer la publication définitive ?",
+        "confirmBody": "Une fois publié, ce rapport devient strictement immuable et visible par le propriétaire :",
+        "confirmBullet1": "La checklist, la synthèse et les photos ne pourront plus être modifiées ni supprimées.",
+        "confirmBullet2": "Seul un administrateur pourra ajouter un correctif horodaté en pied de rapport.",
+        "confirmButton": "Confirmer et publier",
+        "publishing": "Publication en cours...",
+        "cancelButton": "Revenir au brouillon",
+        "errorGeneric": "Impossible de publier ce rapport. Vérifiez la connexion et réessayez."
+      },
+      "amendments": {
+        "title": "Correctifs post-publication",
+        "loadError": "Impossible de charger les correctifs post-publication pour le moment.",
+        "empty": "Aucun correctif enregistré après publication.",
+        "authorLabel": "Auteur : {authorId}",
+        "reasonLabel": "Motif du correctif (obligatoire, max 200 car.)",
+        "reasonPlaceholder": "Ex. Précision suite appel capitainerie",
+        "noteLabel": "Détail du correctif (obligatoire, max 2000 car.)",
+        "notePlaceholder": "Précision factuelle ajoutée sans altérer le rapport initial...",
+        "submitButton": "Ajouter le correctif",
+        "submittingButton": "Enregistrement...",
+        "success": "Correctif ajouté au rapport.",
+        "errorGeneric": "Impossible d’enregistrer le correctif.",
+        "validationError": "Veuillez renseigner un motif et un détail valides.",
+        "adminOnlyHint": "Seul un compte administrateur peut ajouter un correctif sur un rapport publié."
+      }
     }
   }
 }

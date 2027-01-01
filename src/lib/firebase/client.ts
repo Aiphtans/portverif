@@ -1,6 +1,14 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
-import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+  memoryLocalCache,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const EMULATOR_FALLBACK_CONFIG: FirebaseOptions = {
@@ -12,9 +20,12 @@ const EMULATOR_FALLBACK_CONFIG: FirebaseOptions = {
   appId: '1:000000000000:web:0000000000000000000000',
 };
 
+export type FirestorePersistenceMode = 'persistent' | 'memory' | 'unknown';
+
 let authInstance: Auth | null = null;
 let dbInstance: Firestore | null = null;
 let storageInstance: FirebaseStorage | null = null;
+let persistenceMode: FirestorePersistenceMode = 'unknown';
 
 let authEmulatorConnected = false;
 let firestoreEmulatorConnected = false;
@@ -101,9 +112,41 @@ export function getFirebaseAuth(): Auth {
   return authInstance;
 }
 
+function createFirestoreWithOfflineFallback(app: FirebaseApp): Firestore {
+  if (typeof window === 'undefined') {
+    persistenceMode = 'unknown';
+    return getFirestore(app);
+  }
+
+  try {
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+    persistenceMode = 'persistent';
+    return db;
+  } catch {
+    try {
+      const memoryDb = initializeFirestore(app, {
+        localCache: memoryLocalCache(),
+      });
+      persistenceMode = 'memory';
+      return memoryDb;
+    } catch {
+      persistenceMode = persistenceMode === 'unknown' ? 'memory' : persistenceMode;
+      return getFirestore(app);
+    }
+  }
+}
+
+export function getFirestorePersistenceMode(): FirestorePersistenceMode {
+  return persistenceMode;
+}
+
 export function getFirebaseDb(): Firestore {
   if (!dbInstance) {
-    dbInstance = getFirestore(getFirebaseApp());
+    dbInstance = createFirestoreWithOfflineFallback(getFirebaseApp());
   }
 
   if (shouldUseEmulators() && !firestoreEmulatorConnected) {

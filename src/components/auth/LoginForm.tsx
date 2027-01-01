@@ -134,7 +134,7 @@ export function LoginForm() {
       }
 
       if (payload.role === 'admin' || payload.role === 'operator') {
-        router.replace('/terrain', { locale: 'fr' });
+        router.replace('/terrain', { locale });
       } else {
         router.replace('/dashboard', { locale });
       }
@@ -229,7 +229,7 @@ export function LoginForm() {
           </div>
         ) : null}
 
-        <form onSubmit={handleResetSubmit} noValidate className="mt-6 space-y-5">
+        <form method="post" onSubmit={handleResetSubmit} noValidate className="mt-6 space-y-5">
           <p className="text-xs font-medium text-slate-600">
             <span className="text-red-700" aria-hidden="true">
               *{' '}
@@ -335,7 +335,7 @@ export function LoginForm() {
         </div>
       ) : null}
 
-      <form onSubmit={handleLoginSubmit} noValidate className="mt-6 space-y-5">
+      <form method="post" onSubmit={handleLoginSubmit} noValidate className="mt-6 space-y-5">
         <p className="text-xs font-medium text-slate-600">
           <span className="text-red-700" aria-hidden="true">
             *{' '}

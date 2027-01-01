@@ -109,7 +109,7 @@ export function EmailVerificationPanel({
 
       const payload = (await response.json()) as SessionApiResult;
       if (payload.role === 'admin' || payload.role === 'operator') {
-        router.replace('/terrain', { locale: 'fr' });
+        router.replace('/terrain', { locale });
       } else {
         router.replace('/dashboard', { locale });
       }

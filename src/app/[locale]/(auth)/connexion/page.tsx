@@ -43,7 +43,7 @@ export default async function ConnexionPage({ params }: ConnexionPageProps) {
   const session = await getServerSession();
   if (session?.emailVerified) {
     if (session.role === 'admin' || session.role === 'operator') {
-      return redirect({ href: '/terrain', locale: 'fr' });
+      return redirect({ href: '/terrain', locale });
     }
     return redirect({ href: '/dashboard', locale });
   }

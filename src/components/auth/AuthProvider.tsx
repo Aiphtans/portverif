@@ -68,6 +68,18 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       }
     }
 
+    if (
+      typeof navigator !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      navigator.serviceWorker.controller
+    ) {
+      try {
+        navigator.serviceWorker.controller.postMessage({ type: 'SIGN_OUT' });
+      } catch {
+        // Aucun impact si le Service Worker est absent ou indisponible
+      }
+    }
+
     if (!serverSignedOut) {
       return { ok: false };
     }

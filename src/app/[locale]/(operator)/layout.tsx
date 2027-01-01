@@ -2,7 +2,7 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ProtectedShellLayout } from '@/components/auth/ProtectedShellLayout';
+import { OperatorShellLayout } from '@/components/operator/OperatorShellLayout';
 import { routing } from '@/i18n/routing';
 
 interface OperatorLayoutProps {
@@ -20,5 +20,5 @@ export default async function OperatorLayout({
   }
 
   setRequestLocale(locale);
-  return <ProtectedShellLayout locale={locale}>{children}</ProtectedShellLayout>;
+  return <OperatorShellLayout locale={locale}>{children}</OperatorShellLayout>;
 }
